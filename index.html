@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D.I.G. Academy | Digital &amp; Investigation Genius Academy</title>
+  <!-- LOGO FILES live in the /images folder next to this page -->
+  <link rel="icon" type="image/png" href="images/dig-emblem-dark.png" />
+  <meta name="description" content="D.I.G. Academy trains young investigators (ages 13–19) in real forensic science and helps seniors defend themselves against scams with practical cybersecurity skills." />
+
+  <!-- =========================================================
+       FONTS
+       Archivo = headlines, Inter = body text, IBM Plex Mono = evidence labels
+       ========================================================= -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (Play CDN) -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    /* ---------------------------------------------------------
+       BRAND COLOURS — change these to re-theme the whole site.
+       ink   = deep navy (authority)       tag  = evidence-tag amber
+       paper = warm off-white background   alert = red-flag red
+       safe  = calm teal (safe / correct)
+       --------------------------------------------------------- */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink:   { DEFAULT: '#0B1220', 900: '#0B1220', 800: '#111B2E', 700: '#1A2740', 600: '#263652', 500: '#3A4B69' },
+            paper: { DEFAULT: '#F6F4EE', dark: '#ECE8DD' },
+            tag:   { DEFAULT: '#F2B705', light: '#FFE08A', dark: '#9A6B00' },
+            alert: { DEFAULT: '#C81E1E', light: '#FDECEC' },
+            safe:  { DEFAULT: '#0F766E', light: '#E3F4F1' },
+            steel: '#4B5A70'
+          },
+          fontFamily: {
+            display: ['Archivo', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace']
+          },
+          maxWidth: { site: '1200px' }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================
+       BASE
+       ========================================================= */
+    html { font-size: 100%; }                 /* 16px body text minimum */
+    html.text-large { font-size: 112.5%; }    /* "Larger text" toggle (18px) */
+    body { background: #F6F4EE; color: #0B1220; -webkit-font-smoothing: antialiased; }
+    :focus-visible { outline: 3px solid #F2B705; outline-offset: 3px; border-radius: 6px; }
+    [id] { scroll-margin-top: 88px; }         /* keeps headings clear of the sticky nav */
+
+    /* =========================================================
+       INVESTIGATION STYLING
+       ========================================================= */
+    /* Fine forensic grid on dark backgrounds */
+    .grid-overlay {
+      background-image:
+        linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    /* Graph-paper grid on light backgrounds */
+    .grid-paper {
+      background-image:
+        linear-gradient(rgba(11,18,32,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(11,18,32,.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    /* Evidence tag — amber label with a punched hole */
+    .evidence-tag {
+      display: inline-flex; align-items: center; gap: .45rem;
+      font-family: "IBM Plex Mono", monospace; font-weight: 600;
+      font-size: .8125rem; letter-spacing: .06em; text-transform: uppercase;
+      background: #F2B705; color: #0B1220;
+      padding: .3rem .75rem .3rem 1.35rem; position: relative;
+      clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+    }
+    .evidence-tag::before {
+      content: ""; position: absolute; left: 9px; top: 50%; width: 6px; height: 6px;
+      margin-top: -3px; border-radius: 50%; background: rgba(11,18,32,.75);
+    }
+    .evidence-tag.tag-outline { background: transparent; color: #F2B705; box-shadow: inset 0 0 0 1.5px #F2B705; }
+    .evidence-tag.tag-outline::before { background: #F2B705; }
+    .evidence-tag.tag-dashed { background: #FFF7DB; color: #6B4B00; }
+
+    /* Camera-viewfinder corners on photos */
+    .viewfinder { position: relative; }
+    .viewfinder::before, .viewfinder::after {
+      content: ""; position: absolute; width: 26px; height: 26px; z-index: 2; pointer-events: none;
+      border-color: #F2B705; border-style: solid;
+    }
+    .viewfinder::before { top: 12px; left: 12px; border-width: 3px 0 0 3px; }
+    .viewfinder::after  { bottom: 12px; right: 12px; border-width: 0 3px 3px 0; }
+
+    /* Image fallback — if an image URL breaks, a dark grid panel shows instead */
+    .img-frame { background: #1A2740; background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 24px 24px; overflow: hidden; }
+    .img-frame img { transition: transform .6s ease; }
+    .group:hover .img-frame img { transform: scale(1.04); }
+
+    /* =========================================================
+       GAME 1 — CHAT SIMULATOR
+       ========================================================= */
+    .phone { box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), inset 0 0 0 2px #2b3a55; }
+    .bubble {
+      position: relative; text-align: left; border: 2px solid transparent;
+      transition: border-color .2s, background-color .2s, transform .15s, box-shadow .2s;
+      cursor: pointer; line-height: 1.45;
+    }
+    .bubble:hover { transform: translateY(-1px); box-shadow: 0 0 0 3px rgba(242,183,5,.45); }
+    .msg-them .bubble { background: #FFFFFF; color: #0B1220; border-bottom-left-radius: 6px; }
+    .msg-me   .bubble { background: #1D4ED8; color: #FFFFFF; border-bottom-right-radius: 6px; }
+    .bubble .hl { transition: background-color .3s, color .3s; border-radius: 3px; }
+    .bubble.is-flagged { border-color: #C81E1E; background: #FDECEC !important; color: #0B1220 !important; }
+    .bubble.is-flagged .hl { background: #C81E1E; color: #fff; padding: 0 .2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .bubble.is-checked { border-color: #94A3B8; }
+    .bubble.is-hint { animation: hintPulse 1s ease-in-out 2; }
+    .flag-badge {
+      position: absolute; top: -12px; right: -8px; display: none; align-items: center; gap: .25rem;
+      background: #C81E1E; color: #fff; font: 600 .75rem/1 "IBM Plex Mono", monospace; letter-spacing: .05em;
+      text-transform: uppercase; padding: .3rem .5rem; border-radius: 999px; box-shadow: 0 4px 10px rgba(200,30,30,.35);
+    }
+    .bubble.is-flagged .flag-badge { display: inline-flex; animation: badgePop .45s cubic-bezier(.2,1.6,.4,1); }
+    .shake { animation: shake .45s ease; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)} }
+    @keyframes badgePop { 0%{transform:scale(0)} 100%{transform:scale(1)} }
+    @keyframes hintPulse { 0%,100%{box-shadow:0 0 0 0 rgba(242,183,5,0)} 50%{box-shadow:0 0 0 6px rgba(242,183,5,.85)} }
+    .note:empty { display: none; }
+    .fade-in { animation: fadeIn .35s ease; }
+    @keyframes fadeIn { from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none} }
+
+    /* =========================================================
+       GAME 2 — LOUPE (magnifying glass over the fingerprint)
+       ========================================================= */
+    .loupe-wrap { position: relative; overflow: hidden; cursor: none; touch-action: none; }
+    .loupe {
+      position: absolute; width: 130px; height: 130px; border-radius: 50%; overflow: hidden;
+      border: 4px solid #F2B705; box-shadow: 0 10px 25px rgba(0,0,0,.35), inset 0 0 20px rgba(0,0,0,.25);
+      pointer-events: none; opacity: 0; transition: opacity .15s; background: #FBFAF6; z-index: 5;
+    }
+    .loupe-wrap:hover .loupe, .loupe-wrap.touching .loupe { opacity: 1; }
+    .loupe-inner { position: absolute; top: 0; left: 0; }
+    .print-annot { opacity: 0; transition: opacity .5s; }
+    .show-annot .print-annot { opacity: 1; }
+
+    /* Suspect radio cards */
+    .suspect-card:has(input:checked) { border-color: #F2B705; box-shadow: 0 0 0 3px rgba(242,183,5,.35); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+
+<body class="font-sans text-base leading-relaxed">
+
+  <!-- Skip link for keyboard & screen-reader users -->
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] bg-tag text-ink px-4 py-2 font-semibold rounded">Skip to main content</a>
+
+  <!-- =====================================================================
+       1. STICKY NAVIGATION
+       ===================================================================== -->
+  <header id="top" class="sticky top-0 z-50 bg-ink/95 backdrop-blur border-b border-white/10 text-white">
+    <nav class="max-w-site mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4" aria-label="Main">
+      <!-- Logo -->
+      <a href="#top" class="flex items-center gap-3 shrink-0" aria-label="D.I.G. Academy — Digital &amp; Investigation Genius Academy — home">
+        <!-- LOGO EMBLEM (white version for the dark bar) -->
+        <img src="images/dig-emblem-light.png" alt="" class="h-11 w-auto" width="74" height="44" />
+        <span class="leading-tight">
+          <span class="block font-display font-extrabold text-lg tracking-wide">D.I.G. ACADEMY</span>
+          <span class="hidden sm:block font-mono text-[11px] tracking-[.22em] text-tag uppercase">Decode the Unseen</span>
+        </span>
+      </a>
+
+      <!-- Desktop links -->
+      <ul class="hidden xl:flex items-center gap-1 font-medium whitespace-nowrap">
+        <li><a href="#programs" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Programs</a></li>
+        <li><a href="#lab" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Interactive Lab</a></li>
+        <li><a href="#track-record" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Track Record</a></li>
+        <li><a href="#pricing" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Pricing</a></li>
+        <li><a href="#enroll" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Enroll</a></li>
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <button type="button" data-open-modal class="hidden sm:inline-flex whitespace-nowrap items-center gap-2 bg-tag hover:bg-tag-light text-ink font-semibold px-5 py-2.5 rounded-lg transition shadow-[0_0_0_0_rgba(242,183,5,.5)] hover:shadow-[0_0_0_4px_rgba(242,183,5,.25)]">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i> Book a Trial Session
+        </button>
+        <!-- Mobile menu toggle -->
+        <button type="button" id="menuBtn" class="xl:hidden grid place-items-center w-11 h-11 rounded-lg border border-white/15 hover:bg-white/5" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu panel -->
+    <div id="mobileMenu" class="xl:hidden hidden border-t border-white/10 bg-ink">
+      <ul class="max-w-site mx-auto px-4 py-4 flex flex-col gap-1 text-lg">
+        <li><a href="#programs" class="block px-3 py-3 rounded-md hover:bg-white/5">Programs</a></li>
+        <li><a href="#lab" class="block px-3 py-3 rounded-md hover:bg-white/5">Interactive Lab</a></li>
+        <li><a href="#track-record" class="block px-3 py-3 rounded-md hover:bg-white/5">Track Record</a></li>
+        <li><a href="#pricing" class="block px-3 py-3 rounded-md hover:bg-white/5">Pricing</a></li>
+        <li><a href="#enroll" class="block px-3 py-3 rounded-md hover:bg-white/5">Enroll</a></li>
+        <li class="pt-2"><button type="button" data-open-modal class="w-full inline-flex justify-center items-center gap-2 bg-tag text-ink font-semibold px-5 py-3 rounded-lg"><i data-lucide="calendar-check" class="w-5 h-5"></i> Book a Trial Session</button></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- =====================================================================
+         2. HERO
+         ===================================================================== -->
+    <section class="relative overflow-hidden bg-ink text-white">
+      <!-- HERO BACKGROUND IMAGE — swap the URL to use your own photo -->
+      <img src="https://images.unsplash.com/photo-1581093450021-4a7360e9a6b5?auto=format&fit=crop&w=2000&q=70"
+           alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-35" onerror="this.remove()" />
+      <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/40"></div>
+      <div class="absolute inset-0 grid-overlay"></div>
+
+      <div class="relative max-w-site mx-auto px-4 sm:px-6 pt-16 pb-10 lg:pt-24 lg:pb-16 grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Hero copy -->
+        <div class="lg:col-span-7">
+          <span class="evidence-tag">Decode the Unseen</span>
+          <h1 class="mt-6 font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight">
+            Real Investigation.<br />
+            Real Skills.<br />
+            <span class="text-tag">Real Protection.</span>
+          </h1>
+          <p class="mt-6 text-lg sm:text-xl text-white/85 max-w-2xl">
+            <strong class="text-white">D.I.G. Academy — the Digital &amp; Investigation Genius Academy —</strong> trains aspiring young investigators <strong class="text-white">(ages 13–19)</strong> in hands-on forensic science and digital investigation —
+            and empowers <strong class="text-white">seniors</strong> with calm, practical cybersecurity skills to recognise and stop scams before they cause harm.
+          </p>
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a href="#youth" class="inline-flex justify-center items-center gap-2 bg-tag hover:bg-tag-light text-ink font-semibold text-lg px-6 py-3.5 rounded-lg transition">
+              <i data-lucide="fingerprint" class="w-5 h-5"></i> Explore Youth Academy
+            </a>
+            <a href="#seniors" class="inline-flex justify-center items-center gap-2 border-2 border-white/70 hover:bg-white hover:text-ink font-semibold text-lg px-6 py-3 rounded-lg transition">
+              <i data-lucide="shield-check" class="w-5 h-5"></i> Senior Cyber-Shield
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero evidence card -->
+        <div class="lg:col-span-5">
+          <div class="relative bg-paper text-ink rounded-2xl p-3 shadow-2xl rotate-[1.2deg] max-w-md mx-auto">
+            <div class="img-frame viewfinder rounded-xl aspect-[4/3]">
+              <!-- HERO CARD IMAGE — forensic microscope work -->
+              <img src="https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=900&q=70"
+                   alt="Forensic analyst examining a sample under a laboratory microscope" class="w-full h-full object-cover" onerror="this.remove()" />
+            </div>
+            <div class="flex items-center gap-4 p-4">
+              <div class="relative w-20 h-24 shrink-0 text-ink/80">
+                <div data-print="whorl" data-partial="1" class="w-full h-full"></div>
+                <span class="absolute -right-3 -bottom-2 grid place-items-center w-11 h-11 rounded-full border-[3px] border-tag bg-white/40 backdrop-blur-[1px]">
+                  <i data-lucide="search" class="w-5 h-5 text-tag-dark"></i>
+                </span>
+              </div>
+              <div>
+                <span class="evidence-tag">Exhibit 01</span>
+                <p class="mt-2 font-semibold">Latent print · Whorl pattern</p>
+                <p class="text-steel">Lifted with black powder from a door handle — a typical first-term lab exercise.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KEY TRUST METRICS — edit the numbers & labels below -->
+      <div class="relative border-t border-white/10 bg-ink-800/80">
+        <dl class="max-w-site mx-auto px-4 sm:px-6 py-6 grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="flex items-start gap-3">
+            <i data-lucide="smile" class="w-7 h-7 text-tag shrink-0 mt-1"></i>
+            <div><dt class="sr-only">Student satisfaction</dt><dd class="font-display font-extrabold text-3xl">94%</dd><p class="text-white/75">Student satisfaction</p></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <i data-lucide="microscope" class="w-7 h-7 text-tag shrink-0 mt-1"></i>
+            <div><dt class="sr-only">Equipment</dt><dd class="font-display font-extrabold text-3xl">Lab-grade</dd><p class="text-white/75">Real forensic equipment</p></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <i data-lucide="badge-check" class="w-7 h-7 text-tag shrink-0 mt-1"></i>
+            <div><dt class="sr-only">Instructors</dt><dd class="font-display font-extrabold text-3xl">Certified</dd><p class="text-white/75">Instructors &amp; guest mentors</p></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <i data-lucide="users" class="w-7 h-7 text-tag shrink-0 mt-1"></i>
+            <div><dt class="sr-only">Class size</dt><dd class="font-display font-extrabold text-3xl">Max 12</dd><p class="text-white/75">Learners per class</p></div>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. PROGRAMS — TWO PATHWAYS
+         ===================================================================== -->
+    <section id="programs" class="py-20 lg:py-28 grid-paper">
+      <div class="max-w-site mx-auto px-4 sm:px-6">
+        <div class="max-w-3xl">
+          <span class="evidence-tag">Programs</span>
+          <h2 class="mt-4 font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight">Two pathways. One habit of mind: follow the evidence.</h2>
+          <p class="mt-4 text-lg text-slate-700">Whether you're 15 and dreaming of a forensic lab, or 75 and tired of suspicious phone calls, every D.I.G. course teaches the same core skill — slow down, look closely, and verify before you trust.</p>
+        </div>
+
+        <!-- Pathway switcher (jump links) -->
+        <div class="mt-10 grid sm:grid-cols-2 gap-4">
+          <a href="#youth" class="group flex items-center gap-4 bg-ink text-white rounded-xl p-5 hover:-translate-y-0.5 transition">
+            <span class="grid place-items-center w-12 h-12 rounded-lg bg-tag text-ink font-display font-extrabold text-xl">A</span>
+            <span class="flex-1"><span class="block font-display font-bold text-xl">Youth Forensics &amp; Investigation</span><span class="text-white/75">Ages 13–19 · Police, forensics &amp; cyber careers</span></span>
+            <i data-lucide="arrow-down" class="w-6 h-6 text-tag group-hover:translate-y-1 transition"></i>
+          </a>
+          <a href="#seniors" class="group flex items-center gap-4 bg-white border-2 border-ink rounded-xl p-5 hover:-translate-y-0.5 transition">
+            <span class="grid place-items-center w-12 h-12 rounded-lg bg-safe text-white font-display font-extrabold text-xl">B</span>
+            <span class="flex-1"><span class="block font-display font-bold text-xl">Senior Cyber-Defense &amp; Scam Prevention</span><span class="text-slate-700">Ages 60+ · Calm, practical, jargon-free</span></span>
+            <i data-lucide="arrow-down" class="w-6 h-6 text-safe group-hover:translate-y-1 transition"></i>
+          </a>
+        </div>
+
+        <!-- ---------------- PATHWAY A: YOUTH ---------------- -->
+        <div id="youth" class="mt-20">
+          <div class="grid lg:grid-cols-2 gap-10 items-center">
+            <div class="img-frame viewfinder rounded-2xl aspect-[16/10] shadow-xl">
+              <!-- PATHWAY A IMAGE — students working together -->
+              <img src="https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1200&q=70"
+                   alt="Group of teenage students collaborating around laptops" class="w-full h-full object-cover" onerror="this.remove()" />
+            </div>
+            <div>
+              <span class="evidence-tag">Pathway A · Ages 13–19</span>
+              <h3 class="mt-4 font-display font-extrabold text-3xl sm:text-4xl tracking-tight">Youth Forensics &amp; Investigation Track</h3>
+              <p class="mt-4 text-lg text-slate-700">For teens curious about policing, forensic science, law, or cybersecurity. Students work in real lab conditions — gloves, evidence bags, chain-of-custody forms — and learn why careful method matters more than TV-style hunches.</p>
+              <ul class="mt-6 grid sm:grid-cols-2 gap-3 text-slate-800">
+                <li class="flex gap-2"><i data-lucide="check" class="w-5 h-5 text-safe shrink-0 mt-1"></i> 10-week terms, 3 hrs/week</li>
+                <li class="flex gap-2"><i data-lucide="check" class="w-5 h-5 text-safe shrink-0 mt-1"></i> Mock crime-scene capstone</li>
+                <li class="flex gap-2"><i data-lucide="check" class="w-5 h-5 text-safe shrink-0 mt-1"></i> Career talks with professionals</li>
+                <li class="flex gap-2"><i data-lucide="check" class="w-5 h-5 text-safe shrink-0 mt-1"></i> Portfolio for college applications</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="mt-12 mb-4 font-mono text-sm uppercase tracking-[.14em] text-steel">5 core modules — tap a card to open the file</p>
+
+          <!-- YOUTH MODULE CARDS
+               Each card: image, tag, title, summary + hidden "file details" panel.
+               Copy a whole <article> block to add another module. -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Module A-01 -->
+            <article class="module-card group bg-white rounded-2xl overflow-hidden border-2 border-transparent shadow-sm hover:shadow-xl transition flex flex-col">
+              <div class="img-frame aspect-[16/9] relative">
+                <img src="https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=800&q=70" alt="Analyst examining evidence under a microscope" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" />
+                <span class="evidence-tag absolute top-3 left-3">Module A-01</span>
+              </div>
+              <div class="p-6 flex flex-col flex-1">
+                <div class="flex items-center gap-3"><span class="grid place-items-center w-10 h-10 rounded-lg bg-ink text-tag"><i data-lucide="fingerprint" class="w-5 h-5"></i></span><h4 class="font-display font-bold text-xl leading-tight">Fingerprint Lifting &amp; Classification</h4></div>
+                <p class="mt-3 text-slate-700">Dust, lift and photograph latent prints, then classify ridge patterns — arches, loops and whorls — the way real examiners begin every comparison.</p>
+                <div class="module-details hidden mt-4 border-t border-dashed border-slate-300 pt-4 fade-in">
+                  <p class="font-semibold">You'll practise:</p>
+                  <ul class="mt-2 space-y-1 text-slate-700 list-disc pl-5"><li>Powder &amp; tape lifting on glass, metal and plastic</li><li>Identifying cores, deltas and ridge endings</li><li>Intro to the ACE-V comparison method</li></ul>
+                  <p class="mt-3"><span class="font-semibold">Career link:</span> Latent Print Examiner, Crime Scene Officer</p>
+                </div>
+                <button type="button" class="module-toggle mt-auto pt-5 inline-flex items-center gap-2 font-semibold text-ink hover:text-tag-dark" aria-expanded="false">Open case file <i data-lucide="chevron-down" class="w-5 h-5 transition"></i></button>
+              </div>
+            </article>
+
+            <!-- Module A-02 -->
+            <article class="module-card group bg-white rounded-2xl overflow-hidden border-2 border-transparent shadow-sm hover:shadow-xl transition flex flex-col">
+              <div class="img-frame aspect-[16/9] relative">
+                <img src="https://images.unsplash.com/photo-1609188076864-c35269136b09?auto=format&fit=crop&w=800&q=70" alt="Scientist in protective equipment holding a flask of red liquid" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" />
+                <span class="evidence-tag absolute top-3 left-3">Module A-02</span>
+              </div>
+              <div class="p-6 flex flex-col flex-1">
+                <div class="flex items-center gap-3"><span class="grid place-items-center w-10 h-10 rounded-lg bg-ink text-tag"><i data-lucide="flask-conical" class="w-5 h-5"></i></span><h4 class="font-display font-bold text-xl leading-tight">Presumptive Bloodstain Pattern &amp; Chemical Detection</h4></div>
+                <p class="mt-3 text-slate-700">Use safe simulated blood to study drip, spatter and transfer patterns, and run presumptive colour tests — learning what a "positive" does and doesn't prove.</p>
+                <div class="module-details hidden mt-4 border-t border-dashed border-slate-300 pt-4 fade-in">
+                  <p class="font-semibold">You'll practise:</p>
+                  <ul class="mt-2 space-y-1 text-slate-700 list-disc pl-5"><li>Measuring impact angles from stain shape</li><li>Kastle-Meyer style presumptive testing (simulated)</li><li>Lab safety, PPE and contamination control</li></ul>
+                  <p class="mt-3"><span class="font-semibold">Career link:</span> Forensic Scientist, Lab Technician</p>
+                </div>
+                <button type="button" class="module-toggle mt-auto pt-5 inline-flex items-center gap-2 font-semibold text-ink hover:text-tag-dark" aria-expanded="false">Open case file <i data-lucide="chevron-down" class="w-5 h-5 transition"></i></button>
+              </div>
+            </article>
+
+            <!-- Module A-03 -->
+            <article class="module-card group bg-white rounded-2xl overflow-hidden border-2 border-transparent shadow-sm hover:shadow-xl transition flex flex-col">
+              <div class="img-frame aspect-[16/9] relative">
+                <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?auto=format&fit=crop&w=800&q=70" alt="Computer screen showing lines of code in a terminal" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" />
+                <span class="evidence-tag absolute top-3 left-3">Module A-03</span>
+              </div>
+              <div class="p-6 flex flex-col flex-1">
+                <div class="flex items-center gap-3"><span class="grid place-items-center w-10 h-10 rounded-lg bg-ink text-tag"><i data-lucide="shield-half" class="w-5 h-5"></i></span><h4 class="font-display font-bold text-xl leading-tight">Cybersecurity &amp; Digital Forensics</h4></div>
+                <p class="mt-3 text-slate-700">Recover deleted files, read metadata, and trace a phishing email back through its headers — inside a safe, isolated practice environment.</p>
+                <div class="module-details hidden mt-4 border-t border-dashed border-slate-300 pt-4 fade-in">
+                  <p class="font-semibold">You'll practise:</p>
+                  <ul class="mt-2 space-y-1 text-slate-700 list-disc pl-5"><li>Disk imaging &amp; hash verification</li><li>EXIF and document metadata analysis</li><li>Ethics, consent and the law of digital evidence</li></ul>
+                  <p class="mt-3"><span class="font-semibold">Career link:</span> Digital Forensic Analyst, SOC Analyst</p>
+                </div>
+                <button type="button" class="module-toggle mt-auto pt-5 inline-flex items-center gap-2 font-semibold text-ink hover:text-tag-dark" aria-expanded="false">Open case file <i data-lucide="chevron-down" class="w-5 h-5 transition"></i></button>
+              </div>
+            </article>
+
+            <!-- Module A-04 -->
+            <article class="module-card group bg-white rounded-2xl overflow-hidden border-2 border-transparent shadow-sm hover:shadow-xl transition flex flex-col">
+              <div class="img-frame aspect-[16/9] relative">
+                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=70" alt="Data dashboard with charts on a dark screen" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" />
+                <span class="evidence-tag absolute top-3 left-3">Module A-04</span>
+              </div>
+              <div class="p-6 flex flex-col flex-1">
+                <div class="flex items-center gap-3"><span class="grid place-items-center w-10 h-10 rounded-lg bg-ink text-tag"><i data-lucide="chart-no-axes-combined" class="w-5 h-5"></i></span><h4 class="font-display font-bold text-xl leading-tight">Forensic Data Analysis</h4></div>
+                <p class="mt-3 text-slate-700">Turn messy logs, phone records and spreadsheets into clear findings. Spot anomalies, build timelines and present results a jury could understand.</p>
+                <div class="module-details hidden mt-4 border-t border-dashed border-slate-300 pt-4 fade-in">
+                  <p class="font-semibold">You'll practise:</p>
+                  <ul class="mt-2 space-y-1 text-slate-700 list-disc pl-5"><li>Cleaning &amp; filtering access/call logs</li><li>Charting patterns and outliers</li><li>Avoiding confirmation bias in analysis</li></ul>
+                  <p class="mt-3"><span class="font-semibold">Career link:</span> Crime/Intelligence Analyst, Fraud Analyst</p>
+                </div>
+                <button type="button" class="module-toggle mt-auto pt-5 inline-flex items-center gap-2 font-semibold text-ink hover:text-tag-dark" aria-expanded="false">Open case file <i data-lucide="chevron-down" class="w-5 h-5 transition"></i></button>
+              </div>
+            </article>
+
+            <!-- Module A-05 -->
+            <article class="module-card group bg-white rounded-2xl overflow-hidden border-2 border-transparent shadow-sm hover:shadow-xl transition flex flex-col">
+              <div class="img-frame aspect-[16/9] relative">
+                <img src="https://images.unsplash.com/photo-1573166364524-d9dbfd8bbf83?auto=format&fit=crop&w=800&q=70" alt="Person mapping connections on a large whiteboard" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" />
+                <span class="evidence-tag absolute top-3 left-3">Module A-05</span>
+              </div>
+              <div class="p-6 flex flex-col flex-1">
+                <div class="flex items-center gap-3"><span class="grid place-items-center w-10 h-10 rounded-lg bg-ink text-tag"><i data-lucide="network" class="w-5 h-5"></i></span><h4 class="font-display font-bold text-xl leading-tight">Link &amp; Relation Analysis</h4></div>
+                <p class="mt-3 text-slate-700">Connect suspects, timelines and evidence on a link chart. Learn to separate strong links (physical evidence) from weak ones (rumour and coincidence).</p>
+                <div class="module-details hidden mt-4 border-t border-dashed border-slate-300 pt-4 fade-in">
+                  <p class="font-semibold">You'll practise:</p>
+                  <ul class="mt-2 space-y-1 text-slate-700 list-disc pl-5"><li>Building association &amp; timeline charts</li><li>Weighting evidence by reliability</li><li>Writing a clear, neutral case summary</li></ul>
+                  <p class="mt-3"><span class="font-semibold">Career link:</span> Investigator, Intelligence Officer</p>
+                </div>
+                <button type="button" class="module-toggle mt-auto pt-5 inline-flex items-center gap-2 font-semibold text-ink hover:text-tag-dark" aria-expanded="false">Open case file <i data-lucide="chevron-down" class="w-5 h-5 transition"></i></button>
+              </div>
+            </article>
+
+            <!-- CTA tile (fills the 6th grid slot) -->
+            <div class="rounded-2xl bg-ink text-white p-8 flex flex-col justify-between grid-overlay">
+              <div>
+                <span class="evidence-tag tag-outline">Try before you enroll</span>
+                <p class="mt-5 font-display font-bold text-2xl">Spend one Saturday morning in our lab.</p>
+                <p class="mt-3 text-white/80">Your teen dusts for prints, runs a presumptive test and solves a mini-case. Parents welcome to watch.</p>
+              </div>
+              <button type="button" data-open-modal data-pathway="youth" class="mt-6 inline-flex justify-center items-center gap-2 bg-tag hover:bg-tag-light text-ink font-semibold px-5 py-3 rounded-lg transition">Book a youth trial <i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- PATHWAY B: SENIORS ----------------
+         Larger type (text-lg / text-xl), no hidden content, generous spacing. -->
+    <section id="seniors" class="py-20 lg:py-28 bg-white border-y border-slate-200">
+      <div class="max-w-site mx-auto px-4 sm:px-6">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="evidence-tag" style="background:#0F766E;color:#fff">Pathway B · Ages 60+</span>
+              <!-- Accessibility: enlarges all text on the page -->
+              <button type="button" class="text-size-toggle inline-flex items-center gap-2 border-2 border-ink rounded-lg px-4 py-2 font-semibold text-lg hover:bg-ink hover:text-white transition" aria-pressed="false">
+                <i data-lucide="a-large-small" class="w-5 h-5"></i> <span>Larger text</span>
+              </button>
+            </div>
+            <h3 class="mt-5 font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.75rem] leading-tight tracking-tight">Senior Cyber-Defense &amp; Scam Prevention</h3>
+            <p class="mt-5 text-xl text-slate-700 leading-relaxed">Calm pace. Plain language. Real protection. We teach the handful of habits that stop most scams — and we practise them together until they feel natural.</p>
+            <ul class="mt-8 space-y-4 text-xl">
+              <li class="flex gap-4"><span class="grid place-items-center w-11 h-11 rounded-full bg-safe-light text-safe shrink-0"><i data-lucide="users" class="w-6 h-6"></i></span><span><strong>Small groups of 8</strong> — no one gets left behind.</span></li>
+              <li class="flex gap-4"><span class="grid place-items-center w-11 h-11 rounded-full bg-safe-light text-safe shrink-0"><i data-lucide="book-open" class="w-6 h-6"></i></span><span><strong>Large-print take-home guides</strong> for every lesson.</span></li>
+              <li class="flex gap-4"><span class="grid place-items-center w-11 h-11 rounded-full bg-safe-light text-safe shrink-0"><i data-lucide="smartphone" class="w-6 h-6"></i></span><span><strong>Bring your own phone or tablet</strong> — we set it up with you.</span></li>
+              <li class="flex gap-4"><span class="grid place-items-center w-11 h-11 rounded-full bg-safe-light text-safe shrink-0"><i data-lucide="heart-handshake" class="w-6 h-6"></i></span><span><strong>Family members welcome</strong> at every session, free.</span></li>
+            </ul>
+          </div>
+          <div class="img-frame viewfinder rounded-2xl aspect-[4/3] shadow-xl">
+            <!-- PATHWAY B IMAGE — replace with a photo from your own senior workshops -->
+            <img src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1200&q=70"
+                 alt="An older adult's hand held reassuringly by a younger person's hand" class="w-full h-full object-cover" onerror="this.remove()" />
+          </div>
+        </div>
+
+        <!-- SENIOR MODULE CARDS — larger text, everything visible -->
+        <div class="mt-16 grid md:grid-cols-2 gap-8">
+
+          <article class="rounded-2xl border-2 border-slate-200 overflow-hidden bg-paper flex flex-col">
+            <div class="img-frame aspect-[16/7] shrink-0"><img src="https://images.unsplash.com/photo-1603791440384-56cd371ee9a7?auto=format&fit=crop&w=700&q=70" alt="Laptop screen showing an email inbox" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" /></div>
+            <div class="p-7">
+              <div class="flex items-center gap-3"><i data-lucide="phone-off" class="w-7 h-7 text-safe"></i><span class="font-mono text-sm uppercase tracking-widest text-steel">Lesson B-01</span></div>
+              <h4 class="mt-3 font-display font-bold text-2xl">Spotting Phishing &amp; Impersonation Calls</h4>
+              <p class="mt-3 text-lg text-slate-700">Recognise fake emails, texts and "bank" or "government" calls — and learn exactly what to say to end them politely.</p>
+              <p class="mt-4 text-lg bg-white rounded-lg p-4 border-l-4 border-safe"><strong>Key habit:</strong> Hang up, then call back using the number on your card or bill.</p>
+            </div>
+          </article>
+
+          <article class="rounded-2xl border-2 border-slate-200 overflow-hidden bg-paper flex flex-col">
+            <div class="img-frame aspect-[16/7] shrink-0"><img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=70" alt="Hand holding a bank card next to a laptop" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" /></div>
+            <div class="p-7">
+              <div class="flex items-center gap-3"><i data-lucide="landmark" class="w-7 h-7 text-safe"></i><span class="font-mono text-sm uppercase tracking-widest text-steel">Lesson B-02</span></div>
+              <h4 class="mt-3 font-display font-bold text-2xl">Safe Online Banking</h4>
+              <p class="mt-3 text-lg text-slate-700">Set up your bank's official app, turn on alerts, and learn which requests a real bank will <em>never</em> make.</p>
+              <p class="mt-4 text-lg bg-white rounded-lg p-4 border-l-4 border-safe"><strong>Key habit:</strong> Never share a one-time code (OTP) — not even with "the bank".</p>
+            </div>
+          </article>
+
+          <article class="rounded-2xl border-2 border-slate-200 overflow-hidden bg-paper flex flex-col">
+            <div class="img-frame aspect-[16/7] shrink-0"><img src="https://images.unsplash.com/photo-1588196749597-9ff075ee6b5b?auto=format&fit=crop&w=700&q=70" alt="Video call with several faces on a laptop screen" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" /></div>
+            <div class="p-7">
+              <div class="flex items-center gap-3"><i data-lucide="scan-face" class="w-7 h-7 text-safe"></i><span class="font-mono text-sm uppercase tracking-widest text-steel">Lesson B-03</span></div>
+              <h4 class="mt-3 font-display font-bold text-2xl">Deepfake &amp; Voice-Clone Awareness</h4>
+              <p class="mt-3 text-lg text-slate-700">Hear real examples of cloned voices and faked video, and learn simple checks that work even when the fake is convincing.</p>
+              <p class="mt-4 text-lg bg-white rounded-lg p-4 border-l-4 border-safe"><strong>Key habit:</strong> Agree a family "safe word" for emergencies.</p>
+            </div>
+          </article>
+
+          <article class="rounded-2xl border-2 border-slate-200 overflow-hidden bg-paper flex flex-col">
+            <div class="img-frame aspect-[16/7] shrink-0"><img src="https://images.unsplash.com/photo-1633265486064-086b219458ec?auto=format&fit=crop&w=700&q=70" alt="Combination padlock resting on a computer keyboard" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" /></div>
+            <div class="p-7">
+              <div class="flex items-center gap-3"><i data-lucide="lock-keyhole" class="w-7 h-7 text-safe"></i><span class="font-mono text-sm uppercase tracking-widest text-steel">Lesson B-04</span></div>
+              <h4 class="mt-3 font-display font-bold text-2xl">Device Privacy Lockdown</h4>
+              <p class="mt-3 text-lg text-slate-700">Together we update your phone, set a strong screen lock, turn on two-step verification and tidy up app permissions.</p>
+              <p class="mt-4 text-lg bg-white rounded-lg p-4 border-l-4 border-safe"><strong>Key habit:</strong> Install updates — they close the doors scammers use.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-12 rounded-2xl bg-safe text-white p-8 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <p class="font-display font-bold text-2xl lg:text-3xl">Not sure if a message is a scam?</p>
+            <p class="mt-2 text-xl text-white/90">Try the "Spot the Scammer" practice below — no sign-up, nothing to install.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+            <a href="#lab" data-lab-tab="scam" class="inline-flex justify-center items-center gap-2 bg-white text-safe font-semibold text-lg px-6 py-3.5 rounded-lg hover:bg-safe-light transition">Try the practice <i data-lucide="arrow-right" class="w-5 h-5"></i></a>
+            <button type="button" data-open-modal data-pathway="senior" class="inline-flex justify-center items-center gap-2 border-2 border-white font-semibold text-lg px-6 py-3 rounded-lg hover:bg-white hover:text-safe transition">Book a free session</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. INTERACTIVE TRAINING LAB (2 mini-games)
+         ===================================================================== -->
+    <section id="lab" class="relative py-20 lg:py-28 bg-ink text-white overflow-hidden">
+      <div class="absolute inset-0 grid-overlay"></div>
+      <div class="relative max-w-site mx-auto px-4 sm:px-6">
+        <div class="max-w-3xl">
+          <span class="evidence-tag">Interactive Training Lab</span>
+          <h2 class="mt-4 font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight">Test your detective instincts.</h2>
+          <p class="mt-4 text-lg text-white/80">Two short exercises taken from our real lesson plans. No sign-up — just look closely.</p>
+        </div>
+
+        <!-- Lab tabs -->
+        <div class="mt-10 flex flex-col sm:flex-row gap-3" role="tablist" aria-label="Training exercises">
+          <button type="button" role="tab" id="tab-scam" aria-controls="panel-scam" aria-selected="true" data-tab="scam"
+                  class="lab-tab flex-1 text-left rounded-xl border-2 px-5 py-4 transition">
+            <span class="font-mono text-sm uppercase tracking-widest opacity-80">Case 01</span>
+            <span class="flex items-center gap-2 font-display font-bold text-xl"><i data-lucide="message-square-warning" class="w-6 h-6"></i> Spot the Scammer</span>
+          </button>
+          <button type="button" role="tab" id="tab-case" aria-controls="panel-case" aria-selected="false" data-tab="case"
+                  class="lab-tab flex-1 text-left rounded-xl border-2 px-5 py-4 transition">
+            <span class="font-mono text-sm uppercase tracking-widest opacity-80">Case 02</span>
+            <span class="flex items-center gap-2 font-display font-bold text-xl"><i data-lucide="fingerprint" class="w-6 h-6"></i> Evidence Link &amp; Fingerprint Matcher</span>
+          </button>
+        </div>
+
+        <!-- ================= GAME 1: SPOT THE SCAMMER ================= -->
+        <div id="panel-scam" role="tabpanel" aria-labelledby="tab-scam" class="lab-panel mt-8">
+          <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+            <!-- Phone mock-up -->
+            <div class="lg:col-span-6 xl:col-span-5">
+              <div class="phone mx-auto w-full max-w-[400px] rounded-[2.75rem] bg-ink-800 p-3">
+                <div class="rounded-[2.2rem] overflow-hidden bg-[#EEF1F5] text-ink">
+                  <!-- status bar -->
+                  <div class="flex justify-between items-center px-6 pt-3 pb-1 text-[13px] font-semibold text-ink/80">
+                    <span>9:41</span><span class="w-24 h-5 bg-ink rounded-full"></span><span class="flex items-center gap-1"><i data-lucide="signal" class="w-4 h-4"></i><i data-lucide="battery-medium" class="w-4 h-4"></i></span>
+                  </div>
+                  <!-- chat header -->
+                  <div class="flex items-center gap-3 px-4 py-3 bg-white border-b border-slate-200">
+                    <i data-lucide="chevron-left" class="w-6 h-6 text-blue-700"></i>
+                    <span id="chatAvatar" class="grid place-items-center w-10 h-10 rounded-full bg-slate-300 text-slate-700"><i data-lucide="landmark" class="w-5 h-5"></i></span>
+                    <div class="leading-tight min-w-0">
+                      <p id="chatContact" class="font-semibold truncate">SecureBank Alerts</p>
+                      <p id="chatSub" class="text-slate-600 text-[15px] truncate">Text message · Today</p>
+                    </div>
+                  </div>
+                  <!-- messages -->
+                  <ol id="chatList" class="px-4 py-5 space-y-5 h-[520px] overflow-y-auto" aria-label="Conversation — click any message you think is suspicious"></ol>
+                  <!-- fake input -->
+                  <div class="flex items-center gap-2 px-3 py-3 bg-white border-t border-slate-200">
+                    <span class="flex-1 rounded-full border border-slate-300 px-4 py-2 text-slate-500">Text message</span>
+                    <span class="grid place-items-center w-9 h-9 rounded-full bg-slate-200 text-slate-500"><i data-lucide="arrow-up" class="w-5 h-5"></i></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instructions, scenario switcher, score -->
+            <div class="lg:col-span-6 xl:col-span-7 space-y-6">
+              <div class="rounded-2xl bg-ink-700/80 border border-white/10 p-6">
+                <h3 class="font-display font-bold text-2xl">Your mission</h3>
+                <p class="mt-2 text-lg text-white/85">Read the conversation on the phone. <strong class="text-tag">Tap every message that contains a scam tactic.</strong> Each correct find opens a forensic breakdown explaining the trick.</p>
+                <p class="mt-4 font-mono text-sm uppercase tracking-widest text-white/60">Choose a scenario</p>
+                <div id="scenarioBtns" class="mt-2 grid sm:grid-cols-3 gap-2"></div>
+              </div>
+
+              <div class="rounded-2xl bg-paper text-ink p-6">
+                <div class="flex items-center justify-between gap-4 flex-wrap">
+                  <div>
+                    <p class="font-mono text-sm uppercase tracking-widest text-steel">Investigator's score</p>
+                    <p class="font-display font-extrabold text-3xl" aria-live="polite"><span id="scoreText">0 / 3</span> <span class="text-xl font-bold text-steel">Red Flags Found</span></p>
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="button" id="hintBtn" class="inline-flex items-center gap-2 rounded-lg border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-white transition"><i data-lucide="lightbulb" class="w-5 h-5"></i> Hint</button>
+                    <button type="button" id="resetChat" class="inline-flex items-center gap-2 rounded-lg border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-white transition"><i data-lucide="rotate-ccw" class="w-5 h-5"></i> Reset</button>
+                  </div>
+                </div>
+                <div class="mt-4 h-3 rounded-full bg-slate-300 overflow-hidden"><div id="scoreBar" class="h-full bg-alert rounded-full transition-all duration-500" style="width:0%"></div></div>
+
+                <p class="mt-6 font-mono text-sm uppercase tracking-widest text-steel">Evidence log</p>
+                <ul id="flagLog" class="mt-2 space-y-2"></ul>
+                <p id="flagLogEmpty" class="mt-2 text-slate-600">No red flags logged yet. Tap a message on the phone to examine it.</p>
+
+                <div id="chatDone" class="hidden mt-6 rounded-xl bg-safe text-white p-5 fade-in" role="status">
+                  <p class="flex items-center gap-2 font-display font-bold text-xl"><i data-lucide="badge-check" class="w-6 h-6"></i> Case closed — every red flag found.</p>
+                  <p id="chatSafeMove" class="mt-2 text-lg text-white/95"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= GAME 2: EVIDENCE LINK & FINGERPRINT MATCHER ================= -->
+        <div id="panel-case" role="tabpanel" aria-labelledby="tab-case" class="lab-panel mt-8 hidden">
+          <!-- Case brief -->
+          <div class="rounded-2xl bg-paper text-ink p-6 lg:p-8 border-l-8 border-tag">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="evidence-tag">Case #DIG-2611</span>
+              <span class="font-mono text-sm uppercase tracking-widest text-steel">Training scenario · fictional</span>
+            </div>
+            <h3 class="mt-3 font-display font-extrabold text-2xl sm:text-3xl">Unauthorized Server Room Access</h3>
+            <p class="mt-3 text-lg text-slate-700 max-w-4xl">At <strong>23:46</strong> on Tuesday the server-room door at Harbourline Data Centre was opened and a backup drive was removed. Three people had some connection to the room. Examine the three exhibits, then name the person the evidence points to.</p>
+          </div>
+
+          <div class="mt-6 grid lg:grid-cols-12 gap-6">
+            <!-- Exhibit A: Fingerprint -->
+            <div class="lg:col-span-5 rounded-2xl bg-ink-700/80 border border-white/10 p-5 flex flex-col">
+              <div class="flex items-center justify-between"><span class="evidence-tag">Exhibit A</span><span class="font-mono text-sm text-white/60">Door handle</span></div>
+              <h4 class="mt-3 font-display font-bold text-xl">Partial latent print</h4>
+              <div id="loupeWrap" class="loupe-wrap mt-4 rounded-xl bg-[#FBFAF6] text-ink/85 aspect-[5/6] w-full max-w-[320px] mx-auto grid place-items-center" aria-label="Partial fingerprint. Hover or drag to magnify.">
+                <div id="latentPrint" data-print="whorl" data-partial="1" data-annot="1" class="w-[78%] h-[86%]"></div>
+                <div class="loupe" id="loupe"><div class="loupe-inner" id="loupeInner"></div></div>
+              </div>
+              <p class="mt-2 text-white/70 flex items-center gap-2"><i data-lucide="search" class="w-4 h-4 text-tag"></i> Hover or drag to magnify.</p>
+              <p class="mt-4 font-semibold">Step 1 — Classify the ridge pattern:</p>
+              <div class="mt-2 grid grid-cols-3 gap-2" id="classifyBtns">
+                <button type="button" data-class="arch" class="classify-btn rounded-lg border-2 border-white/30 py-2 font-semibold hover:border-tag transition">Arch</button>
+                <button type="button" data-class="loop" class="classify-btn rounded-lg border-2 border-white/30 py-2 font-semibold hover:border-tag transition">Loop</button>
+                <button type="button" data-class="whorl" class="classify-btn rounded-lg border-2 border-white/30 py-2 font-semibold hover:border-tag transition">Whorl</button>
+              </div>
+              <div id="classifyNote" class="mt-3" aria-live="polite"></div>
+            </div>
+
+            <!-- Exhibit B: Access log -->
+            <div class="lg:col-span-7 rounded-2xl bg-ink-700/80 border border-white/10 p-5">
+              <div class="flex items-center justify-between"><span class="evidence-tag">Exhibit B</span><span class="font-mono text-sm text-white/60">Badge system</span></div>
+              <h4 class="mt-3 font-display font-bold text-xl">Digital access log — Tuesday</h4>
+              <p class="mt-3 rounded-lg bg-tag/15 border border-tag/40 px-3 py-2 text-[16px]"><span class="font-mono font-semibold text-tag">18:05 · Ticket #4471</span> — D. Ruiz reports badge <strong>A-117</strong> missing from Locker 12. The badge was never deactivated.</p>
+              <div class="mt-4 overflow-x-auto rounded-lg border border-white/10">
+                <table class="w-full font-mono text-[16px] min-w-[420px]">
+                  <thead class="bg-white/5 text-left text-white/70"><tr><th class="px-4 py-2.5 font-medium">Time</th><th class="px-4 py-2.5 font-medium">Door</th><th class="px-4 py-2.5 font-medium">Badge</th><th class="px-4 py-2.5 font-medium">Registered to</th></tr></thead>
+                  <tbody class="divide-y divide-white/10">
+                    <tr><td class="px-4 py-2.5">23:12</td><td class="px-4 py-2.5">Lobby — EXIT</td><td class="px-4 py-2.5">C-204</td><td class="px-4 py-2.5 text-white/80">P. Nair</td></tr>
+                    <tr><td class="px-4 py-2.5">23:38</td><td class="px-4 py-2.5">Floor 3 — IN</td><td class="px-4 py-2.5">B-311</td><td class="px-4 py-2.5 text-white/80">M. Lee</td></tr>
+                    <tr class="bg-alert/30"><td class="px-4 py-2.5 font-semibold">23:46</td><td class="px-4 py-2.5 font-semibold">SERVER ROOM</td><td class="px-4 py-2.5 font-semibold">A-117</td><td class="px-4 py-2.5 font-semibold">D. Ruiz</td></tr>
+                    <tr><td class="px-4 py-2.5">23:58</td><td class="px-4 py-2.5">Floor 3 — OUT</td><td class="px-4 py-2.5">B-311</td><td class="px-4 py-2.5 text-white/80">M. Lee</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="mt-3 text-white/75">The server room is on Floor 3. No other badges were used on Floor 3 between 23:00 and 00:00.</p>
+              <div class="mt-5 flex gap-3 rounded-xl border border-dashed border-white/25 p-4">
+                <i data-lucide="notebook-pen" class="w-6 h-6 text-tag shrink-0 mt-0.5"></i>
+                <p class="text-white/85"><strong class="text-white">Analyst's note:</strong> a badge log records which <em>badge</em> was used — not who was holding it. Treat it as one piece of the timeline, and test it against the other exhibits.</p>
+              </div>
+            </div>
+
+            <!-- Exhibit C: Relation map (full width) -->
+            <div class="lg:col-span-12 rounded-2xl bg-ink-700/80 border border-white/10 p-5">
+              <div class="flex items-center justify-between"><span class="evidence-tag">Exhibit C</span><span class="font-mono text-sm text-white/60">Link chart</span></div>
+              <div class="mt-3 grid lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-4">
+                  <h4 class="font-display font-bold text-xl">Relation map</h4>
+                  <p class="mt-2 text-white/80">Who is connected to what? Solid lines are verified links; the dashed red line is the event under investigation.</p>
+                  <ul class="mt-4 space-y-2 text-white/85">
+                    <li class="flex gap-2"><span class="mt-2 w-3 h-3 rounded-full bg-green-300 shrink-0"></span> Dana was off-site — airport CCTV, 23:30.</li>
+                    <li class="flex gap-2"><span class="mt-2 w-3 h-3 rounded-full bg-tag shrink-0"></span> Locker 12 is shared by two staff members.</li>
+                    <li class="flex gap-2"><span class="mt-2 w-3 h-3 rounded-full bg-slate-400 shrink-0"></span> Priya is an authorised server-room user.</li>
+                  </ul>
+                </div>
+                <div class="lg:col-span-8 overflow-x-auto">
+                  <p class="sm:hidden mb-2 font-mono text-sm text-white/60">Swipe sideways to see the full map →</p>
+                  <svg viewBox="0 0 640 290" class="w-full min-w-[520px] h-auto" role="img" aria-label="Relation map: Dana Ruiz owns badge A-117, which was kept in Locker 12 and reported missing at 18:05. Dana and Marcus Lee share Locker 12. Badge A-117 opened the server room at 23:46. Priya Nair is an authorised server-room user. Dana was off-site, seen on airport CCTV at 23:30.">
+                    <!-- edges -->
+                    <g font-family="IBM Plex Mono, monospace" font-size="14" fill="#cbd5e1">
+                      <line x1="118" y1="76" x2="255" y2="62" stroke="#94a3b8" stroke-width="2.5"/>
+                      <text x="168" y="58">owns</text>
+                      <line x1="385" y1="62" x2="480" y2="62" stroke="#ef4444" stroke-width="3" stroke-dasharray="8 5"/>
+                      <text x="432" y="48" fill="#fca5a5" text-anchor="middle">23:46</text>
+                      <line x1="320" y1="79" x2="320" y2="173" stroke="#F2B705" stroke-width="2.5"/>
+                      <text x="330" y="122" fill="#FFE08A">kept in</text>
+                      <text x="330" y="140" fill="#FFE08A">(missing 18:05)</text>
+                      <line x1="112" y1="100" x2="255" y2="182" stroke="#94a3b8" stroke-width="2.5"/>
+                      <text x="166" y="122" transform="rotate(30 166 122)">shares</text>
+                      <line x1="118" y1="212" x2="255" y2="196" stroke="#F2B705" stroke-width="3"/>
+                      <text x="165" y="226" fill="#FFE08A">shares</text>
+                      <line x1="550" y1="186" x2="550" y2="79" stroke="#64748b" stroke-width="2.5" stroke-dasharray="3 5"/>
+                      <text x="562" y="132" text-anchor="middle" transform="rotate(90 562 132)">authorised</text>
+                    </g>
+                    <!-- people -->
+                    <g font-family="Inter, sans-serif" text-anchor="middle">
+                      <text x="90" y="24" fill="#86efac" font-size="13" font-family="IBM Plex Mono, monospace">off-site 23:30</text>
+                      <circle cx="90" cy="80" r="30" fill="#263652" stroke="#86efac" stroke-width="2.5"/>
+                      <text x="90" y="87" fill="#fff" font-weight="700" font-size="19">DR</text>
+                      <text x="90" y="130" fill="#fff" font-size="15">Dana Ruiz</text>
+
+                      <circle cx="90" cy="215" r="30" fill="#263652" stroke="#F2B705" stroke-width="3"/>
+                      <text x="90" y="222" fill="#fff" font-weight="700" font-size="19">ML</text>
+                      <text x="90" y="266" fill="#fff" font-size="15">Marcus Lee</text>
+
+                      <circle cx="550" cy="215" r="30" fill="#263652" stroke="#94a3b8" stroke-width="2.5"/>
+                      <text x="550" y="222" fill="#fff" font-weight="700" font-size="19">PN</text>
+                      <text x="550" y="266" fill="#fff" font-size="15">Priya Nair</text>
+                    </g>
+                    <!-- objects / places -->
+                    <g font-family="IBM Plex Mono, monospace" text-anchor="middle" font-size="15" font-weight="600">
+                      <rect x="255" y="45" width="130" height="34" rx="7" fill="#F2B705"/>
+                      <text x="320" y="67" fill="#0B1220">Badge A-117</text>
+                      <rect x="255" y="173" width="130" height="34" rx="7" fill="#1A2740" stroke="#F2B705" stroke-width="2.5"/>
+                      <text x="320" y="195" fill="#FFE08A">Locker 12</text>
+                      <rect x="480" y="45" width="140" height="34" rx="7" fill="#7f1d1d" stroke="#ef4444" stroke-width="2.5"/>
+                      <text x="550" y="67" fill="#fff">Server Room</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Suspects -->
+          <form id="caseForm" class="mt-8">
+            <fieldset>
+              <legend class="font-display font-bold text-2xl">Step 2 — Who does the evidence point to?</legend>
+              <p class="mt-1 text-white/75 text-lg">Each card shows the person's <em>reference</em> fingerprint (right index) on file.</p>
+              <div class="mt-5 grid md:grid-cols-3 gap-5">
+                <!-- Suspect cards are generated by JS from the SUSPECTS list below -->
+                <div id="suspectGrid" class="contents"></div>
+              </div>
+            </fieldset>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <button type="submit" class="inline-flex items-center gap-2 bg-tag hover:bg-tag-light text-ink font-semibold text-lg px-6 py-3 rounded-lg transition"><i data-lucide="gavel" class="w-5 h-5"></i> Submit conclusion</button>
+              <button type="button" id="resetCase" class="inline-flex items-center gap-2 border-2 border-white/60 hover:bg-white hover:text-ink font-semibold text-lg px-6 py-3 rounded-lg transition"><i data-lucide="rotate-ccw" class="w-5 h-5"></i> Reset case</button>
+            </div>
+            <p id="caseError" class="mt-3 text-tag-light hidden" role="alert">Select a person first.</p>
+          </form>
+
+          <div id="caseResult" class="mt-6" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. ACHIEVEMENTS & TRACK RECORD (editable placeholders)
+         ===================================================================== -->
+    <section id="track-record" class="py-20 lg:py-28 grid-paper">
+      <div class="max-w-site mx-auto px-4 sm:px-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-3xl">
+            <span class="evidence-tag">Track Record</span>
+            <h2 class="mt-4 font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight">Our Achievements &amp; Impact</h2>
+            <p class="mt-4 text-lg text-slate-700">Results we can show, from competition podiums to community halls.</p>
+          </div>
+          <!-- REMOVE this note once you've added your real figures -->
+          <p class="inline-flex items-center gap-2 text-slate-700"><span class="evidence-tag tag-dashed">Sample data</span> Figures below are placeholders.</p>
+        </div>
+
+        <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+          <!-- REPLACE WITH YOUR REAL ACHIEVEMENTS HERE -->
+          <article class="bg-white rounded-2xl p-6 border-t-4 border-tag shadow-sm flex flex-col">
+            <span class="grid place-items-center w-12 h-12 rounded-xl bg-ink text-tag"><i data-lucide="trophy" class="w-6 h-6"></i></span>
+            <p class="mt-5 font-display font-extrabold text-5xl">12</p>  <!-- EDIT NUMBER -->
+            <h3 class="mt-2 font-display font-bold text-xl">Regional STEM &amp; Forensic Competition Winners</h3>
+            <p class="mt-2 text-slate-700">Students placing in regional science fairs and forensic challenge events since 2023.</p> <!-- EDIT TEXT -->
+          </article>
+
+          <!-- REPLACE WITH YOUR REAL ACHIEVEMENTS HERE -->
+          <article class="bg-white rounded-2xl p-6 border-t-4 border-safe shadow-sm flex flex-col">
+            <span class="grid place-items-center w-12 h-12 rounded-xl bg-ink text-tag"><i data-lucide="shield-check" class="w-6 h-6"></i></span>
+            <p class="mt-5 font-display font-extrabold text-5xl">40+</p>  <!-- EDIT NUMBER -->
+            <h3 class="mt-2 font-display font-bold text-xl">Community Senior Scam-Prevention Workshops Hosted</h3>
+            <p class="mt-2 text-slate-700">Free sessions run with libraries, community centres and retirement villages.</p> <!-- EDIT TEXT -->
+          </article>
+
+          <!-- REPLACE WITH YOUR REAL ACHIEVEMENTS HERE -->
+          <article class="bg-white rounded-2xl p-6 border-t-4 border-tag shadow-sm flex flex-col">
+            <span class="grid place-items-center w-12 h-12 rounded-xl bg-ink text-tag"><i data-lucide="badge-check" class="w-6 h-6"></i></span>
+            <p class="mt-5 font-display font-extrabold text-5xl">8</p>  <!-- EDIT NUMBER -->
+            <h3 class="mt-2 font-display font-bold text-xl">Law Enforcement &amp; Security Guest Mentors</h3>
+            <p class="mt-2 text-slate-700">Serving and retired professionals who mentor students and review capstones.</p> <!-- EDIT TEXT -->
+          </article>
+
+          <!-- REPLACE WITH YOUR REAL ACHIEVEMENTS HERE -->
+          <article class="bg-white rounded-2xl p-6 border-t-4 border-safe shadow-sm flex flex-col">
+            <span class="grid place-items-center w-12 h-12 rounded-xl bg-ink text-tag"><i data-lucide="presentation" class="w-6 h-6"></i></span>
+            <p class="mt-5 font-display font-extrabold text-5xl">25</p>  <!-- EDIT NUMBER -->
+            <h3 class="mt-2 font-display font-bold text-xl">Student Project Showcase</h3>
+            <p class="mt-2 text-slate-700">Capstone investigations presented to families, mentors and local partners.</p> <!-- EDIT TEXT -->
+          </article>
+        </div>
+
+        <!-- =================================================================
+             TESTIMONIALS
+             To add another one, copy a whole <figure> block below, then
+             change the photo (put it in /images), quote, name and two credential lines.
+             ================================================================= -->
+        <div class="mt-20">
+          <span class="evidence-tag">Testimonials</span>
+          <h3 class="mt-4 font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl tracking-tight">What experts say</h3>
+          <div class="mt-8 grid md:grid-cols-2 gap-6">
+
+            <!-- Testimonial 1 -->
+            <figure class="relative bg-white rounded-2xl p-7 lg:p-8 shadow-sm border border-slate-200 flex flex-col">
+              <i data-lucide="quote" class="w-10 h-10 text-tag" aria-hidden="true"></i>
+              <blockquote class="mt-4 flex-1 text-xl leading-relaxed text-ink">
+                "D.I.G. Academy transforms curiosity into discovery. It encourages students to think creatively, solve problems and explore possibilities beyond the ordinary."
+              </blockquote>
+              <figcaption class="mt-7 pt-6 border-t border-dashed border-slate-300 flex items-center gap-5">
+                <img src="images/testimonial-mark-rober.jpg" alt="Portrait of Mark Rober" class="w-24 h-24 rounded-2xl object-cover object-[50%_35%] shrink-0 ring-4 ring-tag/40" loading="lazy" />
+                <div>
+                  <p class="font-display font-bold text-xl">Mark Rober</p>
+                  <ul class="mt-1 text-slate-700 space-y-0.5">
+                    <li>Former NASA engineer and popular science educator</li>
+                    <li>Known for making engineering and problem-solving entertaining</li>
+                  </ul>
+                </div>
+              </figcaption>
+            </figure>
+
+            <!-- Testimonial 2 -->
+            <figure class="relative bg-white rounded-2xl p-7 lg:p-8 shadow-sm border border-slate-200 flex flex-col">
+              <i data-lucide="quote" class="w-10 h-10 text-tag" aria-hidden="true"></i>
+              <blockquote class="mt-4 flex-1 text-xl leading-relaxed text-ink">
+                "In a world filled with digital information, the ability to question, analyse and uncover the truth is essential. D.I.G. Academy inspires the next generation of critical thinkers."
+              </blockquote>
+              <figcaption class="mt-7 pt-6 border-t border-dashed border-slate-300 flex items-center gap-5">
+                <img src="images/testimonial-hany-farid.jpg" alt="Portrait of Hany Farid" class="w-24 h-24 rounded-2xl object-cover object-[50%_30%] shrink-0 ring-4 ring-tag/40" loading="lazy" />
+                <div>
+                  <p class="font-display font-bold text-xl">Hany Farid</p>
+                  <ul class="mt-1 text-slate-700 space-y-0.5">
+                    <li>Professor and researcher specialising in digital forensics</li>
+                    <li>Studies image analysis, misinformation and digital authenticity</li>
+                  </ul>
+                </div>
+              </figcaption>
+            </figure>
+
+          </div>
+        </div>
+
+        <!-- FEATURED HIGHLIGHTS — two larger story cards -->
+        <div class="mt-8 grid lg:grid-cols-2 gap-6">
+          <!-- REPLACE WITH YOUR REAL ACHIEVEMENTS HERE -->
+          <article class="group grid sm:grid-cols-5 bg-ink text-white rounded-2xl overflow-hidden">
+            <div class="img-frame sm:col-span-2 aspect-[16/10] sm:aspect-auto"><img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=700&q=70" alt="Students collaborating on a project" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" /></div>
+            <div class="sm:col-span-3 p-6">
+              <span class="evidence-tag tag-outline">Highlight · 2026</span>
+              <h3 class="mt-3 font-display font-bold text-2xl">[Project title — e.g. "The Missing Laptop" mock trial]</h3>
+              <p class="mt-2 text-white/80">Describe a standout student project or competition result here: what the team investigated, the methods they used, and what judges or mentors said.</p>
+            </div>
+          </article>
+          <!-- REPLACE WITH YOUR REAL ACHIEVEMENTS HERE -->
+          <article class="group grid sm:grid-cols-5 bg-white rounded-2xl overflow-hidden border border-slate-200">
+            <div class="img-frame sm:col-span-2 aspect-[16/10] sm:aspect-auto"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=70" alt="Classroom with learners at desks" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" /></div>
+            <div class="sm:col-span-3 p-6">
+              <span class="evidence-tag" style="background:#0F766E;color:#fff">Community · 2026</span>
+              <h3 class="mt-3 font-display font-bold text-2xl">[Partner name — e.g. City Library Scam-Awareness Week]</h3>
+              <p class="mt-2 text-slate-700">Add a short story about a community workshop: how many people attended, and one quote from a participant about what they learned.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. PRICING — packages, student offer, guarantee
+         Prices are in Malaysian Ringgit (RM). Edit prices/features below.
+         Assumed mapping: Starter = RM49/month per course,
+         Pro = RM199 full annual access, Group = quoted price.
+         ===================================================================== -->
+    <section id="pricing" class="relative py-20 lg:py-28 bg-ink text-white overflow-hidden">
+      <div class="absolute inset-0 grid-overlay"></div>
+      <div class="relative max-w-site mx-auto px-4 sm:px-6">
+        <div class="max-w-3xl">
+          <span class="evidence-tag">Pricing</span>
+          <h2 class="mt-4 font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight">Simple plans. Serious skills.</h2>
+          <p class="mt-4 text-lg text-white/80">Start with one course for <strong class="text-white">RM49 a month</strong>, or unlock everything with <strong class="text-white">full annual access for RM199</strong>. Prices vary depending on package and duration.</p>
+        </div>
+
+        <div class="mt-12 grid md:grid-cols-3 gap-6 items-stretch">
+
+          <!-- Package 1 -->
+          <article class="rounded-2xl bg-ink-700/80 border border-white/15 p-7 flex flex-col">
+            <div class="flex items-center gap-3"><span class="grid place-items-center w-11 h-11 rounded-lg bg-white/10 text-tag"><i data-lucide="compass" class="w-6 h-6"></i></span><h3 class="font-display font-bold text-2xl leading-tight">Starter Explorer Pack</h3></div>
+            <p class="mt-6"><span class="font-display font-extrabold text-5xl">RM49</span> <span class="text-lg text-white/70">/ month</span></p>
+            <p class="mt-1 font-mono text-sm uppercase tracking-widest text-white/60">Per course</p>
+            <p class="mt-4 text-white/85">Pick one course and learn at your own pace. A low-commitment way to discover investigation.</p>
+            <ul class="mt-6 space-y-3 flex-1">  <!-- EDIT FEATURES -->
+              <li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 text-tag shrink-0 mt-1"></i> One course of your choice</li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 text-tag shrink-0 mt-1"></i> Monthly access — renew as you go</li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 text-tag shrink-0 mt-1"></i> Interactive Lab practice cases</li>
+            </ul>
+            <a href="#enroll" data-package="Starter Explorer Pack" class="mt-8 inline-flex justify-center items-center gap-2 border-2 border-white/70 hover:bg-white hover:text-ink font-semibold text-lg px-6 py-3 rounded-lg transition">Choose Starter</a>
+          </article>
+
+          <!-- Package 2 (highlighted) -->
+          <article class="relative rounded-2xl bg-paper text-ink p-7 flex flex-col ring-4 ring-tag md:-translate-y-3 shadow-2xl">
+            <span class="absolute -top-4 left-7 evidence-tag">Best value</span>
+            <div class="flex items-center gap-3"><span class="grid place-items-center w-11 h-11 rounded-lg bg-ink text-tag"><i data-lucide="fingerprint" class="w-6 h-6"></i></span><h3 class="font-display font-bold text-2xl leading-tight">Pro Investigator Bundle</h3></div>
+            <p class="mt-6"><span class="font-display font-extrabold text-5xl">RM199</span> <span class="text-lg text-steel">/ year</span></p>
+            <p class="mt-1 font-mono text-sm uppercase tracking-widest text-steel">Full annual access</p>
+            <p class="mt-4 text-slate-700">Unlock every course for a full year — the complete path from curious beginner to confident investigator.</p>
+            <ul class="mt-6 space-y-3 flex-1">  <!-- EDIT FEATURES -->
+              <li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 text-safe shrink-0 mt-1"></i> Access to all courses for 12 months</li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 text-safe shrink-0 mt-1"></i> Youth Forensics &amp; Senior Cyber-Shield tracks</li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 text-safe shrink-0 mt-1"></i> Interactive Lab practice cases</li>
+            </ul>
+            <a href="#enroll" data-package="Pro Investigator Bundle" class="mt-8 inline-flex justify-center items-center gap-2 bg-tag hover:bg-tag-light text-ink font-semibold text-lg px-6 py-3 rounded-lg transition">Choose Pro <i data-lucide="arrow-right" class="w-5 h-5"></i></a>
+          </article>
+
+          <!-- Package 3 -->
+          <article class="rounded-2xl bg-ink-700/80 border border-white/15 p-7 flex flex-col">
+            <div class="flex items-center gap-3"><span class="grid place-items-center w-11 h-11 rounded-lg bg-white/10 text-tag"><i data-lucide="users" class="w-6 h-6"></i></span><h3 class="font-display font-bold text-2xl leading-tight">Group Study Pack</h3></div>
+            <p class="mt-6"><span class="font-display font-extrabold text-5xl">Custom</span></p>
+            <p class="mt-1 font-mono text-sm uppercase tracking-widest text-white/60">Quoted per group</p>
+            <p class="mt-4 text-white/85">For schools, families and community groups who want to learn together.</p>
+            <ul class="mt-6 space-y-3 flex-1">  <!-- EDIT FEATURES -->
+              <li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 text-tag shrink-0 mt-1"></i> Learn alongside classmates, friends or family</li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 text-tag shrink-0 mt-1"></i> Price based on group size &amp; duration</li>
+              <li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 text-tag shrink-0 mt-1"></i> Flexible session scheduling</li>
+            </ul>
+            <a href="#enroll" data-package="Group Study Pack" class="mt-8 inline-flex justify-center items-center gap-2 border-2 border-white/70 hover:bg-white hover:text-ink font-semibold text-lg px-6 py-3 rounded-lg transition">Request a quote</a>
+          </article>
+        </div>
+
+        <!-- OFFERS & GUARANTEE -->
+        <div class="mt-12 grid md:grid-cols-2 gap-6">
+          <div class="rounded-2xl border-2 border-dashed border-tag/70 bg-tag/10 p-7 flex gap-5">
+            <span class="grid place-items-center w-14 h-14 rounded-xl bg-tag text-ink shrink-0"><i data-lucide="graduation-cap" class="w-7 h-7"></i></span>
+            <div>
+              <p class="font-mono text-sm uppercase tracking-widest text-tag">Student offer</p>
+              <h3 class="mt-1 font-display font-bold text-2xl">15% off + free introductory workshop</h3>
+              <p class="mt-2 text-white/85">Show a valid student ID when you enroll to get 15% off, plus free entry to our introductory workshop.</p>
+            </div>
+          </div>
+          <div class="rounded-2xl border-2 border-safe bg-safe/15 p-7 flex gap-5">
+            <span class="grid place-items-center w-14 h-14 rounded-xl bg-safe text-white shrink-0"><i data-lucide="shield-check" class="w-7 h-7"></i></span>
+            <div>
+              <p class="font-mono text-sm uppercase tracking-widest text-emerald-300">Satisfaction guarantee</p>
+              <h3 class="mt-1 font-display font-bold text-2xl">14 days, full refund</h3>
+              <p class="mt-2 text-white/85">Not satisfied with your first lessons? Let us know within 14 days and we'll give you a full refund.</p>
+            </div>
+          </div>
+        </div>
+        <p class="mt-6 text-white/60">All prices in Malaysian Ringgit (RM). Prices vary depending on package and duration.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. ENROLL — schedule + inquiry form
+         ===================================================================== -->
+    <section id="enroll" class="py-20 lg:py-28 bg-white border-t border-slate-200">
+      <div class="max-w-site mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12">
+        <div class="lg:col-span-5">
+          <span class="evidence-tag">Enroll</span>
+          <h2 class="mt-4 font-display font-extrabold text-3xl sm:text-4xl tracking-tight">Ask about the next term.</h2>
+          <p class="mt-4 text-lg text-slate-700">Send us a quick inquiry and a coordinator will call or email you within two working days. No payment needed to ask.</p>
+
+          <!-- COURSE SCHEDULE — edit days/times here -->
+          <h3 class="mt-10 font-display font-bold text-xl">Course schedule</h3>
+          <ul class="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+            <li class="py-4 flex gap-4"><i data-lucide="fingerprint" class="w-6 h-6 text-tag-dark shrink-0 mt-0.5"></i><div><p class="font-semibold">Youth Forensics Lab</p><p class="text-slate-700">Saturdays · 10:00 – 13:00 · Ages 13–19</p></div></li>
+            <li class="py-4 flex gap-4"><i data-lucide="terminal" class="w-6 h-6 text-tag-dark shrink-0 mt-0.5"></i><div><p class="font-semibold">Youth Cyber &amp; Digital Forensics</p><p class="text-slate-700">Wednesdays · 16:30 – 18:30 · Ages 14–19</p></div></li>
+            <li class="py-4 flex gap-4"><i data-lucide="shield-check" class="w-6 h-6 text-safe shrink-0 mt-0.5"></i><div><p class="font-semibold">Senior Cyber-Shield</p><p class="text-slate-700">Tuesdays &amp; Thursdays · 10:00 – 11:30 · Ages 60+</p></div></li>
+          </ul>
+
+          <!-- CONTACT DETAILS — replace with your real details -->
+          <ul class="mt-8 space-y-3 text-lg">
+            <li class="flex items-center gap-3"><i data-lucide="map-pin" class="w-5 h-5 text-steel"></i> [Street address, City]</li>
+            <li class="flex items-center gap-3"><i data-lucide="phone" class="w-5 h-5 text-steel"></i> [Phone number]</li>
+            <li class="flex items-center gap-3"><i data-lucide="mail" class="w-5 h-5 text-steel"></i> [hello@your-domain.com]</li>
+          </ul>
+        </div>
+
+        <!-- INQUIRY FORM
+             To make it send real emails, connect it to a form service
+             (e.g. Formspree / Netlify Forms) — see handleFormSubmit() in the script. -->
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl bg-paper border border-slate-200 p-6 sm:p-8 grid-paper">
+            <form id="inquiryForm" class="js-form space-y-5" novalidate data-kind="inquiry">
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="inqName" class="block font-semibold">Full name <span class="text-alert">*</span></label>
+                  <input id="inqName" name="name" type="text" required autocomplete="name" class="mt-1.5 w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-base focus:border-ink focus:outline-none" />
+                </div>
+                <div>
+                  <label for="inqEmail" class="block font-semibold">Email <span class="text-alert">*</span></label>
+                  <input id="inqEmail" name="email" type="email" required autocomplete="email" class="mt-1.5 w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-base focus:border-ink focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="inqPhone" class="block font-semibold">Phone <span class="font-normal text-slate-600">(optional)</span></label>
+                  <input id="inqPhone" name="phone" type="tel" autocomplete="tel" class="mt-1.5 w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-base focus:border-ink focus:outline-none" />
+                </div>
+                <div>
+                  <label for="inqProgram" class="block font-semibold">Program <span class="text-alert">*</span></label>
+                  <select id="inqProgram" name="program" required class="mt-1.5 w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-base focus:border-ink focus:outline-none">
+                    <option value="">Choose a program…</option>
+                    <option>Youth Forensics Lab (Sat)</option>
+                    <option>Youth Cyber &amp; Digital Forensics (Wed)</option>
+                    <option>Senior Cyber-Shield (Tue/Thu)</option>
+                    <option>Not sure yet — please advise</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-5 items-end">
+                <div>
+                  <label for="inqPackage" class="block font-semibold">Package <span class="font-normal text-slate-600">(optional)</span></label>
+                  <select id="inqPackage" name="package" class="mt-1.5 w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-base focus:border-ink focus:outline-none transition">
+                    <option value="">Not sure yet</option>
+                    <option value="Starter Explorer Pack">Starter Explorer Pack — RM49/month</option>
+                    <option value="Pro Investigator Bundle">Pro Investigator Bundle — RM199/year</option>
+                    <option value="Group Study Pack">Group Study Pack — custom quote</option>
+                  </select>
+                </div>
+                <label class="flex items-start gap-3 rounded-lg border-2 border-slate-300 bg-white px-4 py-3 cursor-pointer has-[:checked]:border-ink has-[:checked]:bg-tag-light/40">
+                  <input type="checkbox" name="student" value="yes" class="mt-1 w-5 h-5 accent-ink shrink-0" />
+                  <span>I'm a student with a valid ID <span class="text-slate-600">(15% off)</span></span>
+                </label>
+              </div>
+              <div>
+                <label for="inqMsg" class="block font-semibold">Questions or notes <span class="font-normal text-slate-600">(optional)</span></label>
+                <textarea id="inqMsg" name="message" rows="4" class="mt-1.5 w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-base focus:border-ink focus:outline-none" placeholder="e.g. My daughter is 15 and interested in forensic science…"></textarea>
+              </div>
+              <p class="form-error hidden text-alert font-semibold" role="alert">Please fill in the fields marked *.</p>
+              <button type="submit" class="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-ink hover:bg-ink-600 text-white font-semibold text-lg px-8 py-3.5 rounded-lg transition"><i data-lucide="send" class="w-5 h-5"></i> Send inquiry</button>
+            </form>
+
+            <!-- Confirmation state (shown after submit) -->
+            <div class="form-success hidden text-center py-8 fade-in" role="status" data-for="inquiryForm">
+              <span class="inline-grid place-items-center w-16 h-16 rounded-full bg-safe text-white"><i data-lucide="check" class="w-8 h-8"></i></span>
+              <p class="mt-4 font-display font-extrabold text-2xl">Inquiry received.</p>
+              <p class="mt-2 text-lg text-slate-700">Thank you, <span class="success-name font-semibold"></span>. Your reference is <span class="success-ref evidence-tag mx-1"></span></p>
+              <p class="mt-2 text-lg text-slate-700">A coordinator will contact you within two working days.</p>
+              <button type="button" class="form-again mt-6 inline-flex items-center gap-2 border-2 border-ink rounded-lg px-5 py-2.5 font-semibold hover:bg-ink hover:text-white transition"><i data-lucide="rotate-ccw" class="w-5 h-5"></i> Send another</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="bg-ink text-white">
+    <div class="max-w-site mx-auto px-4 sm:px-6 py-12 grid md:grid-cols-3 gap-10">
+      <div>
+        <!-- FULL LOGO (white version for the dark footer) -->
+        <img src="images/dig-logo-light.png" alt="D.I.G. Academy — Decode the Unseen" class="w-48 h-auto" width="919" height="614" loading="lazy" />
+        <p class="mt-5 text-white/75">Digital &amp; Investigation Genius Academy. Real-world investigative science for young people, and real-world scam protection for seniors.</p>
+      </div>
+      <nav aria-label="Footer">
+        <p class="font-mono text-sm uppercase tracking-widest text-white/60">Explore</p>
+        <ul class="mt-3 space-y-2">
+          <li><a href="#youth" class="text-white/85 hover:text-tag">Youth Forensics Track</a></li>
+          <li><a href="#seniors" class="text-white/85 hover:text-tag">Senior Cyber-Shield</a></li>
+          <li><a href="#lab" class="text-white/85 hover:text-tag">Interactive Lab</a></li>
+          <li><a href="#track-record" class="text-white/85 hover:text-tag">Track Record</a></li>
+          <li><a href="#pricing" class="text-white/85 hover:text-tag">Pricing</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p class="font-mono text-sm uppercase tracking-widest text-white/60">Accessibility</p>
+        <p class="mt-3 text-white/85">Need larger text? Use the button below — it applies across the whole page.</p>
+        <button type="button" class="text-size-toggle mt-3 inline-flex items-center gap-2 border-2 border-white/60 rounded-lg px-4 py-2 font-semibold hover:bg-white hover:text-ink transition" aria-pressed="false"><i data-lucide="a-large-small" class="w-5 h-5"></i> <span>Larger text</span></button>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="max-w-site mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row justify-between gap-2 text-white/60">
+        <p>© <span id="year">2026</span> D.I.G. Academy. All rights reserved.</p>
+        <p>Training scenarios on this site are fictional and for education only.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       TRIAL SESSION MODAL
+       ===================================================================== -->
+  <div id="trialModal" class="fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true" aria-labelledby="trialTitle">
+    <div class="absolute inset-0 bg-ink/75 backdrop-blur-sm" data-close-modal></div>
+    <div class="relative mx-auto mt-6 sm:mt-16 w-[calc(100%-2rem)] max-w-xl max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl bg-paper shadow-2xl fade-in">
+      <div class="flex items-start justify-between gap-4 bg-ink text-white px-6 py-5 grid-overlay">
+        <div>
+          <span class="evidence-tag">Trial Session</span>
+          <h2 id="trialTitle" class="mt-3 font-display font-extrabold text-2xl">Book a free trial session</h2>
+        </div>
+        <button type="button" class="grid place-items-center w-11 h-11 rounded-lg hover:bg-white/10 shrink-0" data-close-modal aria-label="Close"><i data-lucide="x" class="w-6 h-6"></i></button>
+      </div>
+      <div class="p-6">
+        <form id="trialForm" class="js-form space-y-5" novalidate data-kind="trial">
+          <fieldset>
+            <legend class="font-semibold">Which pathway? <span class="text-alert">*</span></legend>
+            <div class="mt-2 grid sm:grid-cols-2 gap-3">
+              <label class="flex items-center gap-3 rounded-lg border-2 border-slate-300 bg-white px-4 py-3 cursor-pointer has-[:checked]:border-ink has-[:checked]:bg-tag-light/40">
+                <input type="radio" name="pathway" value="Youth Forensics (13–19)" required class="w-5 h-5 accent-ink" /> <span>Youth Forensics (13–19)</span>
+              </label>
+              <label class="flex items-center gap-3 rounded-lg border-2 border-slate-300 bg-white px-4 py-3 cursor-pointer has-[:checked]:border-ink has-[:checked]:bg-tag-light/40">
+                <input type="radio" name="pathway" value="Senior Cyber-Shield (60+)" class="w-5 h-5 accent-ink" /> <span>Senior Cyber-Shield (60+)</span>
+              </label>
+            </div>
+          </fieldset>
+          <div>
+            <label for="trName" class="block font-semibold">Your name <span class="text-alert">*</span></label>
+            <input id="trName" name="name" type="text" required autocomplete="name" class="mt-1.5 w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-base focus:border-ink focus:outline-none" />
+          </div>
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="trEmail" class="block font-semibold">Email <span class="text-alert">*</span></label>
+              <input id="trEmail" name="email" type="email" required autocomplete="email" class="mt-1.5 w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-base focus:border-ink focus:outline-none" />
+            </div>
+            <div>
+              <label for="trDay" class="block font-semibold">Preferred day <span class="text-alert">*</span></label>
+              <select id="trDay" name="day" required class="mt-1.5 w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-base focus:border-ink focus:outline-none">
+                <option value="">Choose…</option>
+                <option>Tuesday morning</option>
+                <option>Wednesday afternoon</option>
+                <option>Thursday morning</option>
+                <option>Saturday morning</option>
+              </select>
+            </div>
+          </div>
+          <p class="form-error hidden text-alert font-semibold" role="alert">Please fill in the fields marked *.</p>
+          <button type="submit" class="w-full inline-flex justify-center items-center gap-2 bg-tag hover:bg-tag-light text-ink font-semibold text-lg px-6 py-3.5 rounded-lg transition"><i data-lucide="calendar-check" class="w-5 h-5"></i> Request my trial</button>
+        </form>
+
+        <div class="form-success hidden text-center py-6 fade-in" role="status" data-for="trialForm">
+          <span class="inline-grid place-items-center w-16 h-16 rounded-full bg-safe text-white"><i data-lucide="calendar-check" class="w-8 h-8"></i></span>
+          <p class="mt-4 font-display font-extrabold text-2xl">Trial requested.</p>
+          <p class="mt-2 text-lg text-slate-700">Thanks, <span class="success-name font-semibold"></span>. Your reference is <span class="success-ref evidence-tag mx-1"></span></p>
+          <p class="mt-2 text-lg text-slate-700">We'll confirm your <span class="success-detail font-semibold"></span> session by email.</p>
+          <button type="button" data-close-modal class="mt-6 inline-flex items-center gap-2 bg-ink text-white rounded-lg px-6 py-3 font-semibold">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lucide icons -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const $  = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const icons = () => { if (window.lucide) lucide.createIcons(); };
+
+    /* =====================================================================
+       FINGERPRINT DRAWINGS (SVG)
+       Any element with data-print="whorl" or data-print="loop" gets a
+       drawn fingerprint. data-partial="1" smudges it like a latent print.
+       data-annot="1" adds core/delta markers (revealed after classifying).
+       ===================================================================== */
+    let printId = 0;
+    function printSVG(type, partial, annot) {
+      const id = 'fp' + (++printId);
+      const cx = 100, cy = 118;
+      let ridges = '';
+      if (type === 'whorl') {
+        for (let i = 0; i < 11; i++) {
+          const rx = 7 + i * 8.2, ry = rx * 1.22;
+          const dash = (i * 37) % 3 === 0 ? `${60 + (i * 29) % 70} 7` : 'none';
+          ridges += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${(i % 3) * 4 - 4} ${cx} ${cy})" stroke-dasharray="${dash}"/>`;
+        }
+        for (let j = 0; j < 4; j++) {               // lower ridges flowing across
+          const y = 222 + j * 9;
+          ridges += `<path d="M 0 ${y - 30} Q 100 ${y + 8} 200 ${y - 30}"/>`;
+        }
+      } else { // ulnar loop
+        for (let i = 0; i < 10; i++) {
+          const w = 8 + i * 8.5, top = cy - 30 - i * 7;
+          const dash = i % 4 === 1 ? `${70 + i * 9} 7` : 'none';
+          ridges += `<path stroke-dasharray="${dash}" d="M ${cx - w - 50} 250 C ${cx - w - 8} 200 ${cx - w} ${top + 60} ${cx - w} ${top + 40} A ${w} ${w * 1.05} 0 0 1 ${cx + w} ${top + 40} C ${cx + w} ${top + 110} ${cx - 10} ${cy + 70} ${cx - w - 40} 255"/>`;
+        }
+        for (let j = 0; j < 5; j++) {
+          const y = 40 - j * 9;
+          ridges += `<path d="M -10 ${y + 60} Q 100 ${y - 30} 210 ${y + 60}"/>`;
+        }
+      }
+      const clip = partial
+        ? `<path d="M 28 70 Q 40 22 104 20 Q 168 26 176 92 L 182 160 Q 172 214 120 226 Q 70 232 44 196 Q 22 150 28 70 Z"/>`
+        : `<ellipse cx="100" cy="125" rx="88" ry="112"/>`;
+      const annotations = (annot && type === 'whorl') ? `
+        <g class="print-annot" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="700" paint-order="stroke" stroke-linejoin="round">
+          <circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#C81E1E" stroke-width="3"/>
+          <text x="${cx + 14}" y="${cy - 12}" fill="#C81E1E" stroke="#FBFAF6" stroke-width="5">CORE</text>
+          <path d="M 34 178 l 12 -20 l 12 20 z" fill="none" stroke="#0F766E" stroke-width="3"/>
+          <text x="22" y="198" fill="#0F766E" stroke="#FBFAF6" stroke-width="5">DELTA</text>
+          <path d="M 150 178 l 12 -20 l 12 20 z" fill="none" stroke="#0F766E" stroke-width="3"/>
+          <text x="138" y="198" fill="#0F766E" stroke="#FBFAF6" stroke-width="5">DELTA</text>
+        </g>` : '';
+      return `<svg viewBox="0 0 200 250" class="w-full h-full" aria-hidden="true">
+        <defs>
+          <clipPath id="${id}c">${clip}</clipPath>
+          ${partial ? `<radialGradient id="${id}g" cx="45%" cy="45%" r="60%"><stop offset="55%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/></radialGradient><mask id="${id}m"><rect width="200" height="250" fill="url(#${id}g)"/></mask>` : ''}
+        </defs>
+        <g clip-path="url(#${id}c)" ${partial ? `mask="url(#${id}m)"` : ''} fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round">${ridges}</g>
+        ${annotations}
+      </svg>`;
+    }
+    function drawPrints(root = document) {
+      $$('[data-print]', root).forEach(el => {
+        if (el.dataset.drawn) return;
+        el.innerHTML = printSVG(el.dataset.print, el.dataset.partial === '1', el.dataset.annot === '1');
+        el.dataset.drawn = '1';
+      });
+    }
+
+    /* =====================================================================
+       NAVIGATION
+       ===================================================================== */
+    const menuBtn = $('#menuBtn'), mobileMenu = $('#mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open);
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menuBtn.innerHTML = `<i data-lucide="${open ? 'x' : 'menu'}" class="w-6 h-6"></i>`;
+      icons();
+    });
+    $$('#mobileMenu a, #mobileMenu button').forEach(a => a.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden'); menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.innerHTML = '<i data-lucide="menu" class="w-6 h-6"></i>'; icons();
+    }));
+
+    // Highlight the current section in the nav
+    const navLinks = $$('.nav-link');
+    const sectionFor = { programs: 'programs', youth: 'programs', seniors: 'programs', lab: 'lab', 'track-record': 'track-record', pricing: 'pricing', enroll: 'enroll' };
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const key = sectionFor[e.target.id];
+        navLinks.forEach(l => {
+          const on = l.getAttribute('href') === '#' + key;
+          l.classList.toggle('text-tag', on); l.classList.toggle('text-white/80', !on);
+          on ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['programs', 'seniors', 'lab', 'track-record', 'pricing', 'enroll'].forEach(id => io.observe(document.getElementById(id)));
+
+    /* =====================================================================
+       PRICING buttons → pre-select the package in the inquiry form
+       ===================================================================== */
+    $$('[data-package]').forEach(btn => btn.addEventListener('click', () => {
+      const form = $('#inquiryForm');
+      if (form.classList.contains('hidden')) resetForm(form);   // form was showing its "sent" state
+      const sel = $('#inqPackage');
+      sel.value = btn.dataset.package;
+      sel.classList.add('border-tag', 'ring-4', 'ring-tag/40');
+      setTimeout(() => sel.classList.remove('border-tag', 'ring-4', 'ring-tag/40'), 2200);
+    }));
+
+    /* =====================================================================
+       MODULE CARDS (expand / collapse)
+       ===================================================================== */
+    $$('.module-toggle').forEach(btn => btn.addEventListener('click', () => {
+      const card = btn.closest('.module-card');
+      const details = $('.module-details', card);
+      const open = details.classList.toggle('hidden') === false;
+      btn.setAttribute('aria-expanded', open);
+      btn.firstChild.textContent = open ? 'Close case file ' : 'Open case file ';
+      $('svg', btn)?.classList.toggle('rotate-180', open);
+      card.classList.toggle('border-tag', open);
+    }));
+
+    /* =====================================================================
+       LARGER TEXT TOGGLE (remembers the choice on this device)
+       ===================================================================== */
+    function setLarge(on) {
+      document.documentElement.classList.toggle('text-large', on);
+      $$('.text-size-toggle').forEach(b => { b.setAttribute('aria-pressed', on); $('span', b).textContent = on ? 'Standard text' : 'Larger text'; });
+      try { localStorage.setItem('dig-large-text', on ? '1' : '0'); } catch (e) {}
+    }
+    $$('.text-size-toggle').forEach(b => b.addEventListener('click', () => setLarge(!document.documentElement.classList.contains('text-large'))));
+    try { if (localStorage.getItem('dig-large-text') === '1') setLarge(true); } catch (e) {}
+
+    /* =====================================================================
+       LAB TABS
+       ===================================================================== */
+    const tabs = $$('.lab-tab');
+    function selectTab(name, focus) {
+      tabs.forEach(t => {
+        const on = t.dataset.tab === name;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        t.classList.toggle('bg-tag', on); t.classList.toggle('text-ink', on); t.classList.toggle('border-tag', on);
+        t.classList.toggle('border-white/20', !on); t.classList.toggle('text-white', !on); t.classList.toggle('hover:border-white/50', !on);
+        if (on && focus) t.focus();
+      });
+      $$('.lab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + name));
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => selectTab(t.dataset.tab));
+      t.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        selectTab(next.dataset.tab, true);
+      });
+    });
+    $$('[data-lab-tab]').forEach(a => a.addEventListener('click', () => selectTab(a.dataset.labTab)));
+    selectTab('scam');
+
+    /* =====================================================================
+       GAME 1 — SPOT THE SCAMMER
+       ---------------------------------------------------------------------
+       Edit the SCENARIOS below to change conversations.
+       - from: 'them' (incoming) or 'me' (the user's own reply)
+       - flag: true marks a scam tactic
+       - Wrap the suspicious phrase in [[double brackets]] so it is
+         highlighted in red once found.
+       ===================================================================== */
+    const SCENARIOS = {
+      bank: {
+        label: 'Bank alert', icon: 'landmark', contact: 'SecureBank Alerts', sub: 'Text message · Today',
+        safeMove: 'Don\'t reply or tap the link. Open your banking app yourself, or call the number printed on the back of your card. If you\'ve already shared a code, call your bank immediately.',
+        messages: [
+          { from: 'them', time: '9:02', text: 'SecureBank: This is an automated security notice for your account ending in 4417.' },
+          { from: 'them', time: '9:02', text: 'We noticed a sign-in from a new device (Chrome on Windows) at 02:14 AM.' },
+          { from: 'them', time: '9:03', flag: true, text: 'To protect your funds, your account will be [[PERMANENTLY SUSPENDED in 30 minutes]] unless you verify now.',
+            title: 'Manufactured urgency', why: 'Real banks freeze suspicious activity quietly and let you contact them in your own time. A countdown is designed to rush you past careful thinking.', tip: 'Slow down. Any genuine problem will still be there in 10 minutes.' },
+          { from: 'them', time: '9:03', flag: true, text: 'Verify securely here: [[bit.ly/sb-verify-4417]]',
+            title: 'Shortened / disguised link', why: 'A shortened link hides its real destination. Banks direct you to their own official website or tell you to open their app.', tip: 'Never sign in through a link in a text. Type the address yourself or use the app.' },
+          { from: 'me', time: '9:05', text: 'Is this really SecureBank? I didn\'t get an email about this.', note: 'That\'s your own reply — and it\'s exactly the right instinct. Questioning the sender is always safe.' },
+          { from: 'them', time: '9:05', flag: true, text: 'Yes, this is the official Fraud Team. Reply with the [[6-digit OTP we just sent you]] to cancel the transaction.',
+            title: 'Request for your one-time passcode (OTP)', why: 'Banks never ask for your OTP by text, phone or email. The code is the final key to your account — whoever has it can approve payments as you.', tip: 'An OTP is for typing into the bank\'s own app or site only. Never read it out or send it.' }
+        ]
+      },
+      parcel: {
+        label: 'Parcel delivery', icon: 'package', contact: 'QuickShip Delivery', sub: 'Text message · Today',
+        safeMove: 'Ignore the link. If you are expecting a parcel, go to the courier\'s official website or app yourself and enter your tracking number there.',
+        messages: [
+          { from: 'them', time: '14:31', text: 'QuickShip: Your parcel QS-88213 is being held at your local depot.' },
+          { from: 'them', time: '14:31', text: 'We attempted delivery today at 14:20 but nobody was available to sign.' },
+          { from: 'them', time: '14:32', flag: true, text: 'A [[redelivery fee of $1.99]] is required to rebook your delivery.',
+            title: 'Small "harmless" fee', why: 'The tiny amount lowers your guard. The real target is your full card number, expiry date and security code — enough to make much larger purchases.', tip: 'Couriers don\'t charge surprise redelivery fees by text.' },
+          { from: 'them', time: '14:32', flag: true, text: 'Pay now at [[quickship-redeliver-support.co/pay]]',
+            title: 'Look-alike web address', why: 'The brand name plus extra words ("redeliver-support") and an unusual ending (.co) is a classic imitation domain designed to look official at a glance.', tip: 'Check the real company address on an old receipt or by searching the company yourself.' },
+          { from: 'me', time: '14:40', text: 'I\'m not expecting any parcel at the moment.', note: 'Your own reply — good instinct. Not expecting a parcel is a strong sign this is a scam.' },
+          { from: 'them', time: '14:41', flag: true, text: 'Unpaid parcels are returned within [[2 hours and a $45 storage penalty applies]].',
+            title: 'Threat + deadline', why: 'When you hesitate, scammers escalate with penalties and short deadlines. Pressure is a tactic, not a policy.', tip: 'A real company will give you time and a reference you can check independently.' }
+        ]
+      },
+      family: {
+        label: 'Family emergency', icon: 'user', contact: '+1 (555) 0100 — unknown', sub: 'Not in your contacts',
+        safeMove: 'Pause and call your family member on the number you already have, or ask another relative. Agree a family "safe word" in advance so you can verify emergencies quickly.',
+        messages: [
+          { from: 'them', time: '19:12', flag: true, text: 'Hi Mum, it\'s me 🙂 [[I dropped my phone in the sink — this is my new number]]',
+            title: 'Unverified "new number" story', why: 'This explains why the number isn\'t in your contacts — and quietly stops you from checking. It\'s the opening line of the common "Hi Mum" scam.', tip: 'Call the old number or message your child on another app to confirm.' },
+          { from: 'them', time: '19:12', text: 'How\'s your week been? Did the garden survive the storm?', note: 'Small talk is normal. Scammers use it to build trust too, but on its own this line isn\'t a red flag.' },
+          { from: 'me', time: '19:15', text: 'Oh no! Are you okay? Why don\'t you just call me?', note: 'Your own reply — asking for a call is exactly the right move.' },
+          { from: 'them', time: '19:16', flag: true, text: '[[Can\'t talk right now, the microphone on this phone is broken]] 😩',
+            title: 'Avoiding a voice call', why: 'Refusing to speak stops you from recognising (or not recognising) their voice. Be aware: with voice-cloning, even a call isn\'t proof on its own.', tip: 'Insist on speaking, or use your family safe word.' },
+          { from: 'them', time: '19:17', flag: true, text: 'I have to pay a bill today or I\'ll be in real trouble. [[Can you transfer $850 right now? I\'ll pay you back tomorrow]]',
+            title: 'Urgent money request + emotional pressure', why: 'Worry for a loved one plus a same-day deadline is the core of this scam. Money sent by bank transfer is very hard to recover.', tip: 'Never send money until you\'ve spoken to the person on a number you trust.' },
+          { from: 'them', time: '19:17', flag: true, text: 'It\'s going to my friend\'s account. And [[please don\'t tell Dad]], I\'m so embarrassed.',
+            title: 'Secrecy request & unfamiliar payee', why: 'Asking you to keep it secret stops you from checking with the one person who could expose the scam. Paying "a friend\'s account" means the money goes to a stranger.', tip: 'Secrecy is a red flag on its own. Tell someone you trust.' }
+        ]
+      }
+    };
+
+    let scenarioKey = 'bank';
+    let found = new Set();
+    const chatList = $('#chatList');
+
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fmt = s => esc(s).replace(/\[\[(.+?)\]\]/g, '<span class="hl">$1</span>');
+
+    // Scenario buttons
+    $('#scenarioBtns').innerHTML = Object.entries(SCENARIOS).map(([k, s]) =>
+      `<button type="button" data-scenario="${k}" class="scenario-btn inline-flex items-center justify-center gap-2 rounded-lg border-2 px-3 py-2.5 font-semibold transition"><i data-lucide="${s.icon}" class="w-5 h-5"></i>${s.label}</button>`).join('');
+    $$('.scenario-btn').forEach(b => b.addEventListener('click', () => { scenarioKey = b.dataset.scenario; renderChat(); }));
+
+    function renderChat() {
+      const sc = SCENARIOS[scenarioKey];
+      found = new Set();
+      $$('.scenario-btn').forEach(b => {
+        const on = b.dataset.scenario === scenarioKey;
+        b.setAttribute('aria-pressed', on);
+        b.classList.toggle('bg-tag', on); b.classList.toggle('text-ink', on); b.classList.toggle('border-tag', on);
+        b.classList.toggle('border-white/25', !on); b.classList.toggle('hover:border-white/60', !on);
+      });
+      $('#chatContact').textContent = sc.contact;
+      $('#chatSub').textContent = sc.sub;
+      $('#chatAvatar').innerHTML = `<i data-lucide="${sc.icon}" class="w-5 h-5"></i>`;
+      $('#chatSafeMove').textContent = 'The safe move: ' + sc.safeMove;
+
+      chatList.innerHTML = sc.messages.map((m, i) => `
+        <li class="msg ${m.from === 'me' ? 'msg-me flex flex-col items-end' : 'msg-them flex flex-col items-start'}">
+          <button type="button" class="bubble max-w-[85%] rounded-2xl px-4 py-3 text-[17px] shadow-sm" data-i="${i}" aria-describedby="note-${i}">
+            <span class="sr-only">${m.from === 'me' ? 'You' : sc.contact}: </span>${fmt(m.text)}
+            <span class="flag-badge" aria-hidden="true">⚠ Red flag</span>
+          </button>
+          <span class="mt-1 px-1 text-[13px] text-slate-500">${m.time}</span>
+          <div class="note w-full" id="note-${i}" aria-live="polite"></div>
+        </li>`).join('');
+      chatList.scrollTop = 0;
+      $$('.bubble', chatList).forEach(b => b.addEventListener('click', () => inspect(+b.dataset.i, b)));
+      updateScore();
+      icons();
+    }
+
+    function inspect(i, bubble) {
+      const sc = SCENARIOS[scenarioKey], m = sc.messages[i];
+      const note = $('#note-' + i);
+      if (m.flag) {
+        if (found.has(i)) { note.classList.toggle('hidden'); return; }   // tap again to collapse/expand
+        found.add(i);
+        bubble.classList.add('is-flagged', 'shake');
+        setTimeout(() => bubble.classList.remove('shake'), 500);
+        note.innerHTML = `
+          <div class="fade-in mt-3 rounded-xl border-2 border-alert bg-white text-left shadow-md overflow-hidden">
+            <div class="flex items-center gap-2 bg-alert text-white px-4 py-2 font-mono text-[13px] font-semibold uppercase tracking-widest">
+              <i data-lucide="fingerprint" class="w-4 h-4"></i> Forensic breakdown · Flag ${found.size}
+            </div>
+            <div class="px-4 py-3">
+              <p class="font-display font-bold text-lg text-alert">Red flag: ${esc(m.title)}</p>
+              <p class="mt-1 text-[16px] text-ink">${esc(m.why)}</p>
+              <p class="mt-2 text-[16px] text-ink"><strong class="text-safe">Safe response:</strong> ${esc(m.tip)}</p>
+            </div>
+          </div>`;
+        const li = document.createElement('li');
+        li.className = 'flex gap-3 items-start rounded-lg bg-alert-light border border-alert/30 px-3 py-2 fade-in';
+        li.innerHTML = `<i data-lucide="triangle-alert" class="w-5 h-5 text-alert shrink-0 mt-0.5"></i><span><strong>${esc(m.title)}</strong> — <span class="text-slate-700">"${esc(m.text.match(/\[\[(.+?)\]\]/)?.[1] || m.text)}"</span></span>`;
+        $('#flagLog').appendChild(li);
+        updateScore();
+        // bring the breakdown into view inside the phone's chat window
+        setTimeout(() => {
+          const top = note.offsetTop - chatList.offsetTop;
+          if (top + note.offsetHeight > chatList.scrollTop + chatList.clientHeight)
+            chatList.scrollTo({ top: top + note.offsetHeight - chatList.clientHeight + 16, behavior: 'smooth' });
+        }, 60);
+      } else {
+        bubble.classList.add('is-checked');
+        note.innerHTML = `
+          <div class="fade-in mt-2 rounded-lg bg-slate-200/80 border border-slate-300 px-3 py-2 text-[16px] text-slate-800 flex gap-2 ${m.from === 'me' ? 'ml-auto' : ''} max-w-[85%]">
+            <i data-lucide="info" class="w-5 h-5 text-steel shrink-0 mt-0.5"></i>
+            <span>${esc(m.note || 'This message is standard and safe — keep looking for red flags.')}</span>
+          </div>`;
+      }
+      icons();
+    }
+
+    function updateScore() {
+      const total = SCENARIOS[scenarioKey].messages.filter(m => m.flag).length;
+      $('#scoreText').textContent = `${found.size} / ${total}`;
+      $('#scoreBar').style.width = (found.size / total * 100) + '%';
+      if (found.size === 0) $('#flagLog').innerHTML = '';
+      $('#flagLogEmpty').classList.toggle('hidden', found.size > 0);
+      $('#chatDone').classList.toggle('hidden', found.size < total);
+    }
+
+    $('#resetChat').addEventListener('click', renderChat);
+    $('#hintBtn').addEventListener('click', () => {
+      const sc = SCENARIOS[scenarioKey];
+      const i = sc.messages.findIndex((m, idx) => m.flag && !found.has(idx));
+      if (i < 0) return;
+      const b = $(`.bubble[data-i="${i}"]`, chatList);
+      b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      b.classList.remove('is-hint'); void b.offsetWidth; b.classList.add('is-hint');
+    });
+    renderChat();
+
+    /* =====================================================================
+       GAME 2 — EVIDENCE LINK & FINGERPRINT MATCHER
+       ---------------------------------------------------------------------
+       Edit SUSPECTS to change people, roles, prints and feedback.
+       ===================================================================== */
+    const SUSPECTS = [
+      { id: 'dana', name: 'Dana Ruiz', initials: 'DR', role: 'Network Technician', print: 'loop', printLabel: 'Ulnar loop',
+        verdict: 'Not supported by the evidence',
+        explain: 'Dana\'s badge opened the door — but badges can be lost, borrowed or stolen. Her reference print is an <strong>ulnar loop</strong>, while the latent print is a <strong>whorl</strong>. She reported badge A-117 missing at 18:05, and airport CCTV places her off-site at 23:30. Ask: who else could reach the place her badge was kept?' },
+      { id: 'marcus', name: 'Marcus Lee', initials: 'ML', role: 'Facilities Contractor', print: 'whorl', printLabel: 'Plain whorl', correct: true },
+      { id: 'priya', name: 'Priya Nair', initials: 'PN', role: 'Night-Shift Analyst', print: 'whorl', printLabel: 'Plain whorl',
+        verdict: 'Not supported by the evidence',
+        explain: 'Priya\'s print class (whorl) is consistent — but roughly 1 in 3 people have whorls, so class alone can\'t single anyone out. Her badge <strong>exited the lobby at 23:12</strong>, more than 30 minutes before the server room opened, and she has no link to Locker 12. Check the timeline: who was on Floor 3 at 23:46?' }
+    ];
+
+    $('#suspectGrid').innerHTML = SUSPECTS.map(s => `
+      <label class="suspect-card cursor-pointer rounded-2xl bg-ink-700/80 border-2 border-white/10 p-5 flex flex-col gap-4 hover:border-white/40 transition">
+        <div class="flex items-center gap-3">
+          <input type="radio" name="suspect" value="${s.id}" class="w-5 h-5 accent-[#F2B705]" />
+          <span class="grid place-items-center w-12 h-12 rounded-full bg-ink-500 font-display font-bold text-lg">${s.initials}</span>
+          <span><span class="block font-display font-bold text-xl">${s.name}</span><span class="text-white/70">${s.role}</span></span>
+        </div>
+        <div class="flex items-center gap-4 rounded-xl bg-[#FBFAF6] text-ink/80 p-3">
+          <div data-print="${s.print}" class="w-16 h-20 shrink-0"></div>
+          <div class="text-ink"><p class="font-mono text-[13px] uppercase tracking-widest text-steel">Reference print</p><p class="font-semibold">${s.printLabel}</p></div>
+        </div>
+      </label>`).join('');
+    drawPrints();
+
+    // Step 1 — classify
+    $$('.classify-btn').forEach(b => b.addEventListener('click', () => {
+      const choice = b.dataset.class, note = $('#classifyNote');
+      $$('.classify-btn').forEach(x => x.classList.remove('bg-safe', 'border-safe', 'bg-alert', 'border-alert'));
+      if (choice === 'whorl') {
+        b.classList.add('bg-safe', 'border-safe');
+        $('#latentPrint').classList.add('show-annot');
+        refreshLoupe();
+        note.innerHTML = `<p class="fade-in rounded-lg bg-safe/20 border border-safe px-3 py-2"><strong>Correct — whorl.</strong> Ridges circle around a central core with two deltas (now marked). This excludes anyone whose reference print is a loop or arch — but it can't identify one person on its own.</p>`;
+      } else {
+        b.classList.add('bg-alert', 'border-alert');
+        const msg = choice === 'loop'
+          ? 'A loop has ridges that enter and exit on the <em>same</em> side with only one delta. Look again: these ridges form closed circles.'
+          : 'An arch has ridges that flow from one side to the other with a gentle rise and no delta. These ridges circle a core.';
+        note.innerHTML = `<p class="fade-in rounded-lg bg-alert/20 border border-alert px-3 py-2"><strong>Not quite.</strong> ${msg}</p>`;
+      }
+    }));
+
+    // Step 2 — conclusion
+    $('#caseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const pick = $('input[name="suspect"]:checked');
+      $('#caseError').classList.toggle('hidden', !!pick);
+      if (!pick) return;
+      const s = SUSPECTS.find(x => x.id === pick.value);
+      const out = $('#caseResult');
+      if (s.correct) {
+        $('#latentPrint').classList.add('show-annot'); refreshLoupe();
+        out.innerHTML = `
+          <div class="fade-in rounded-2xl bg-paper text-ink overflow-hidden border-l-8 border-safe">
+            <div class="bg-safe text-white px-6 py-4 flex items-center gap-3"><i data-lucide="badge-check" class="w-7 h-7"></i><p class="font-display font-bold text-2xl">Well reasoned — Marcus Lee is the strongest lead.</p></div>
+            <div class="p-6 grid md:grid-cols-3 gap-5">
+              <div><p class="evidence-tag">Exhibit A · Print</p><p class="mt-3 text-[17px]">The latent is a <strong>whorl</strong>. Dana's reference print is a loop, so she's excluded on class. Marcus and Priya remain.</p></div>
+              <div><p class="evidence-tag">Exhibit B · Timeline</p><p class="mt-3 text-[17px]">Priya left the building at <strong>23:12</strong>. Marcus was on Floor 3 from <strong>23:38 to 23:58</strong> — bracketing the 23:46 entry.</p></div>
+              <div><p class="evidence-tag">Exhibit C · Links</p><p class="mt-3 text-[17px]">The door was opened with Dana's missing badge, last kept in <strong>Locker 12 — which Marcus shares</strong>. Dana was off-site.</p></div>
+            </div>
+            <div class="mx-6 mb-6 rounded-xl bg-tag-light/60 border border-tag p-5">
+              <p class="flex items-center gap-2 font-display font-bold text-lg"><i data-lucide="scale" class="w-5 h-5"></i> Investigator's caution</p>
+              <p class="mt-2 text-[17px]">This makes Marcus a <strong>person of interest — not proven guilty</strong>. Pattern class only narrows the pool. Real next steps: a full ACE-V minutiae comparison by a certified latent print examiner, a request for Floor 3 CCTV, and a recorded interview where he can explain his movements.</p>
+            </div>
+          </div>`;
+      } else {
+        out.innerHTML = `
+          <div class="fade-in rounded-2xl bg-paper text-ink overflow-hidden border-l-8 border-alert">
+            <div class="bg-alert text-white px-6 py-4 flex items-center gap-3"><i data-lucide="circle-x" class="w-7 h-7"></i><p class="font-display font-bold text-2xl">${s.name}: ${s.verdict}</p></div>
+            <div class="p-6">
+              <p class="text-[17px]">${s.explain}</p>
+              <p class="mt-4 font-semibold flex items-center gap-2"><i data-lucide="rotate-ccw" class="w-5 h-5"></i> Re-examine the exhibits and choose again.</p>
+            </div>
+          </div>`;
+      }
+      icons();
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    $('#resetCase').addEventListener('click', () => {
+      $('#caseForm').reset();
+      $('#caseResult').innerHTML = ''; $('#classifyNote').innerHTML = '';
+      $('#caseError').classList.add('hidden');
+      $('#latentPrint').classList.remove('show-annot'); refreshLoupe();
+      $$('.classify-btn').forEach(x => x.classList.remove('bg-safe', 'border-safe', 'bg-alert', 'border-alert'));
+    });
+
+    // Loupe (magnifying glass) over the latent print
+    const wrap = $('#loupeWrap'), loupe = $('#loupe'), inner = $('#loupeInner'), ZOOM = 2.6;
+    function refreshLoupe() {
+      const src = $('#latentPrint');
+      const clone = src.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.style.width = src.offsetWidth * ZOOM + 'px';
+      clone.style.height = src.offsetHeight * ZOOM + 'px';
+      inner.innerHTML = ''; inner.appendChild(clone);
+    }
+    function moveLoupe(e) {
+      const r = wrap.getBoundingClientRect(), src = $('#latentPrint');
+      const sr = src.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top, R = loupe.offsetWidth / 2;
+      loupe.style.left = (x - R) + 'px'; loupe.style.top = (y - R) + 'px';
+      const px = (e.clientX - sr.left) * ZOOM, py = (e.clientY - sr.top) * ZOOM;
+      inner.style.transform = `translate(${R - px - 4}px, ${R - py - 4}px)`;
+    }
+    wrap.addEventListener('pointermove', moveLoupe);
+    wrap.addEventListener('pointerdown', e => { wrap.classList.add('touching'); moveLoupe(e); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => wrap.addEventListener(ev, () => wrap.classList.remove('touching')));
+    window.addEventListener('resize', refreshLoupe);
+
+    /* =====================================================================
+       MODAL — Book a Trial Session
+       ===================================================================== */
+    const modal = $('#trialModal');
+    let lastFocus = null;
+    function openModal(pathway) {
+      lastFocus = document.activeElement;
+      resetForm($('#trialForm'));
+      if (pathway) {
+        const r = $(`#trialForm input[name="pathway"][value^="${pathway === 'senior' ? 'Senior' : 'Youth'}"]`);
+        if (r) r.checked = true;
+      }
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => $('#trName').focus(), 50);
+    }
+    function closeModal() {
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      lastFocus?.focus();
+    }
+    $$('[data-open-modal]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.pathway)));
+    $$('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+    document.addEventListener('keydown', e => {
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Tab') {   // keep focus inside the dialog
+        const f = $$('button, input, select, textarea, a[href]', modal).filter(el => el.offsetParent !== null);
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    /* =====================================================================
+       FORMS — validation + confirmation state
+       To send data somewhere real, replace the "simulate" section in
+       handleFormSubmit() with a fetch() to your form service.
+       ===================================================================== */
+    function resetForm(form) {
+      form.reset();
+      form.classList.remove('hidden');
+      $('.form-error', form).classList.add('hidden');
+      $$('[aria-invalid]', form).forEach(el => { el.removeAttribute('aria-invalid'); el.classList.remove('border-alert'); });
+      const success = document.querySelector(`.form-success[data-for="${form.id}"]`);
+      success.classList.add('hidden');
+    }
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+      let ok = true;
+      $$('input, select, textarea', form).forEach(el => {
+        const valid = el.checkValidity();
+        if (el.type !== 'radio') { el.toggleAttribute('aria-invalid', !valid); el.classList.toggle('border-alert', !valid); }
+        if (!valid) ok = false;
+      });
+      $('.form-error', form).classList.toggle('hidden', ok);
+      if (!ok) { $(':invalid', form)?.focus(); return; }
+
+      const data = Object.fromEntries(new FormData(form));
+      // ---- simulate: replace with fetch('https://formspree.io/f/XXXX', { method:'POST', body:new FormData(form) }) ----
+      const ref = (form.dataset.kind === 'trial' ? 'TRIAL-' : 'DIG-') + Math.random().toString(36).slice(2, 7).toUpperCase();
+      const success = document.querySelector(`.form-success[data-for="${form.id}"]`);
+      $('.success-name', success).textContent = (data.name || '').split(' ')[0];
+      $('.success-ref', success).textContent = ref;
+      const detail = $('.success-detail', success);
+      if (detail) detail.textContent = `${data.day} ${data.pathway}`;
+      form.classList.add('hidden');
+      success.classList.remove('hidden');
+      success.setAttribute('tabindex', '-1'); success.focus();
+    }
+    $$('.js-form').forEach(f => f.addEventListener('submit', handleFormSubmit));
+    $$('.form-again').forEach(b => b.addEventListener('click', () => { resetForm($('#inquiryForm')); $('#inqName').focus(); }));
+
+    /* ===================================================================== */
+    $('#year').textContent = new Date().getFullYear();
+    drawPrints();
+    icons();
+    refreshLoupe();
+  })();
+  </script>
+</body>
+</html>
