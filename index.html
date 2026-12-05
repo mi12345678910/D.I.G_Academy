@@ -57,6 +57,16 @@
     :focus-visible { outline: 3px solid #F2B705; outline-offset: 3px; border-radius: 6px; }
     [id] { scroll-margin-top: 88px; }         /* keeps headings clear of the sticky nav */
 
+    /* Programs dropdown in the desktop nav: opens on hover, keyboard focus,
+       or when the chevron button adds .open (for touch screens) */
+    .nav-dropdown-panel { display: none; }
+    .nav-dropdown:hover .nav-dropdown-panel,
+    .nav-dropdown:focus-within .nav-dropdown-panel,
+    .nav-dropdown.open .nav-dropdown-panel { display: block; }
+    .nav-dropdown:hover .nav-chevron,
+    .nav-dropdown.open .nav-chevron { transform: rotate(180deg); }
+    .nav-dropdown.closed .nav-dropdown-panel { display: none; }  /* forced shut after a choice */
+
     /* =========================================================
        INVESTIGATION STYLING
        ========================================================= */
@@ -181,7 +191,33 @@
 
       <!-- Desktop links -->
       <ul class="hidden xl:flex items-center gap-1 font-medium whitespace-nowrap">
-        <li><a href="#programs" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Programs</a></li>
+        <!-- Programs + dropdown listing the three pathways -->
+        <li class="nav-dropdown relative" id="programsDropdown">
+          <div class="flex items-center">
+            <a href="#programs" class="nav-link pl-3 pr-1 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Programs</a>
+            <button type="button" id="programsToggle" class="grid place-items-center w-7 h-9 rounded-md text-white/70 hover:text-white hover:bg-white/5" aria-expanded="false" aria-controls="programsPanel" aria-label="Show the three programs">
+              <i data-lucide="chevron-down" class="nav-chevron w-4 h-4 transition"></i>
+            </button>
+          </div>
+          <!-- pt-3 keeps the hover area continuous between the link and the panel -->
+          <div id="programsPanel" class="nav-dropdown-panel absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[400px]">
+            <div class="rounded-2xl bg-white text-ink shadow-2xl ring-1 ring-black/5 p-2 whitespace-normal">
+              <a href="#youth" class="flex items-start gap-3 p-3 rounded-xl hover:bg-paper transition">
+                <span class="grid place-items-center w-10 h-10 rounded-lg bg-tag text-ink shrink-0"><i data-lucide="fingerprint" class="w-5 h-5"></i></span>
+                <span><span class="block font-display font-bold">Youth Forensics &amp; Investigation</span><span class="block text-sm text-slate-600">Ages 13–19 · Forensic science &amp; cyber skills</span></span>
+              </a>
+              <a href="#adults" class="flex items-start gap-3 p-3 rounded-xl hover:bg-paper transition">
+                <span class="grid place-items-center w-10 h-10 rounded-lg bg-sky-300 text-ink shrink-0"><i data-lucide="scan-search" class="w-5 h-5"></i></span>
+                <span><span class="block font-display font-bold">Adult Digital Investigation</span><span class="block text-sm text-slate-600">Ages 20–59 · OSINT, digital forensics &amp; more</span></span>
+              </a>
+              <a href="#seniors" class="flex items-start gap-3 p-3 rounded-xl hover:bg-paper transition">
+                <span class="grid place-items-center w-10 h-10 rounded-lg bg-safe text-white shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+                <span><span class="block font-display font-bold">Senior Cyber-Defense &amp; Scam Prevention</span><span class="block text-sm text-slate-600">Ages 60+ · Calm, practical, jargon-free</span></span>
+              </a>
+              <a href="#pricing" class="mt-1 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border-t border-slate-200 text-sm font-semibold text-slate-700 hover:bg-paper transition">Compare packages &amp; prices <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+            </div>
+          </div>
+        </li>
         <li><a href="#lab" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Interactive Lab</a></li>
         <li><a href="#track-record" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Track Record</a></li>
         <li><a href="#pricing" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Pricing</a></li>
@@ -202,7 +238,15 @@
     <!-- Mobile menu panel -->
     <div id="mobileMenu" class="xl:hidden hidden border-t border-white/10 bg-ink">
       <ul class="max-w-site mx-auto px-4 py-4 flex flex-col gap-1 text-lg">
-        <li><a href="#programs" class="block px-3 py-3 rounded-md hover:bg-white/5">Programs</a></li>
+        <li>
+          <a href="#programs" class="block px-3 py-3 rounded-md hover:bg-white/5">Programs</a>
+          <!-- The three pathways, indented under Programs -->
+          <ul class="ml-4 pl-3 border-l border-white/15 flex flex-col gap-1 text-base">
+            <li><a href="#youth" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-white/85 hover:bg-white/5"><i data-lucide="fingerprint" class="w-5 h-5 text-tag shrink-0"></i> Youth Academy <span class="text-white/50 text-sm">13–19</span></a></li>
+            <li><a href="#adults" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-white/85 hover:bg-white/5"><i data-lucide="scan-search" class="w-5 h-5 text-sky-300 shrink-0"></i> Adult Investigation <span class="text-white/50 text-sm">20–59</span></a></li>
+            <li><a href="#seniors" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-white/85 hover:bg-white/5"><i data-lucide="shield-check" class="w-5 h-5 text-emerald-300 shrink-0"></i> Senior Cyber-Shield <span class="text-white/50 text-sm">60+</span></a></li>
+          </ul>
+        </li>
         <li><a href="#lab" class="block px-3 py-3 rounded-md hover:bg-white/5">Interactive Lab</a></li>
         <li><a href="#track-record" class="block px-3 py-3 rounded-md hover:bg-white/5">Track Record</a></li>
         <li><a href="#pricing" class="block px-3 py-3 rounded-md hover:bg-white/5">Pricing</a></li>
@@ -238,11 +282,15 @@
             equips <strong class="text-white">adults (20–59)</strong> with OSINT, digital forensics and advanced forensic science skills,
             and empowers <strong class="text-white">seniors</strong> with calm, practical cybersecurity skills to recognise and stop scams before they cause harm.
           </p>
-          <div class="mt-8 flex flex-col sm:flex-row gap-3">
-            <a href="#youth" class="inline-flex justify-center items-center gap-2 bg-tag hover:bg-tag-light text-ink font-semibold text-lg px-6 py-3.5 rounded-lg transition">
-              <i data-lucide="fingerprint" class="w-5 h-5"></i> Explore Youth Academy
+          <!-- One button per pathway: Youth (A), Adult (B), Senior (C) -->
+          <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-2.5">
+            <a href="#youth" class="inline-flex justify-center items-center gap-2 bg-tag hover:bg-tag-light text-ink font-semibold text-base px-4 py-3.5 rounded-lg transition whitespace-nowrap">
+              <i data-lucide="fingerprint" class="w-5 h-5"></i> Youth Academy
             </a>
-            <a href="#seniors" class="inline-flex justify-center items-center gap-2 border-2 border-white/70 hover:bg-white hover:text-ink font-semibold text-lg px-6 py-3 rounded-lg transition">
+            <a href="#adults" class="inline-flex justify-center items-center gap-2 bg-sky-300 hover:bg-sky-200 text-ink font-semibold text-base px-4 py-3.5 rounded-lg transition whitespace-nowrap">
+              <i data-lucide="scan-search" class="w-5 h-5"></i> Adult Investigation
+            </a>
+            <a href="#seniors" class="inline-flex justify-center items-center gap-2 border-2 border-white/70 hover:bg-white hover:text-ink font-semibold text-base px-4 py-3 rounded-lg transition whitespace-nowrap">
               <i data-lucide="shield-check" class="w-5 h-5"></i> Senior Cyber-Shield
             </a>
           </div>
@@ -1605,6 +1653,26 @@
       mobileMenu.classList.add('hidden'); menuBtn.setAttribute('aria-expanded', 'false');
       menuBtn.innerHTML = '<i data-lucide="menu" class="w-6 h-6"></i>'; icons();
     }));
+
+    // Programs dropdown (desktop): chevron toggles it for touch/keyboard users;
+    // picking an item, clicking outside or pressing Esc closes it.
+    const dd = $('#programsDropdown'), ddToggle = $('#programsToggle');
+    function setDropdown(open) {
+      dd.classList.toggle('open', open);
+      ddToggle.setAttribute('aria-expanded', open);
+    }
+    ddToggle.addEventListener('click', e => { e.stopPropagation(); dd.classList.remove('closed'); setDropdown(!dd.classList.contains('open')); });
+    $$('#programsPanel a').forEach(a => a.addEventListener('click', () => {
+      document.activeElement.blur();        // blur first: its focusout clears .closed
+      setDropdown(false);
+      dd.classList.add('closed');           // hide even while the mouse is still over it
+    }));
+    dd.addEventListener('mouseleave', () => dd.classList.remove('closed'));
+    document.addEventListener('click', e => { if (!dd.contains(e.target)) setDropdown(false); });
+    dd.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { setDropdown(false); dd.classList.add('closed'); ddToggle.focus(); }
+    });
+    dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) { dd.classList.remove('closed'); setDropdown(false); } });
 
     // Highlight the current section in the nav
     const navLinks = $$('.nav-link');
