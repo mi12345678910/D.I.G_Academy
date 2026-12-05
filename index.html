@@ -57,7 +57,7 @@
     :focus-visible { outline: 3px solid #F2B705; outline-offset: 3px; border-radius: 6px; }
     [id] { scroll-margin-top: 88px; }         /* keeps headings clear of the sticky nav */
 
-    /* Programs dropdown in the desktop nav: opens on hover, keyboard focus,
+    /* Desktop nav dropdowns (Programs, Track Record): open on hover, keyboard focus,
        or when the chevron button adds .open (for touch screens) */
     .nav-dropdown-panel { display: none; }
     .nav-dropdown:hover .nav-dropdown-panel,
@@ -195,7 +195,7 @@
         <li class="nav-dropdown relative" id="programsDropdown">
           <div class="flex items-center">
             <a href="#programs" class="nav-link pl-3 pr-1 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Programs</a>
-            <button type="button" id="programsToggle" class="grid place-items-center w-7 h-9 rounded-md text-white/70 hover:text-white hover:bg-white/5" aria-expanded="false" aria-controls="programsPanel" aria-label="Show the three programs">
+            <button type="button" id="programsToggle" class="nav-dd-toggle grid place-items-center w-7 h-9 rounded-md text-white/70 hover:text-white hover:bg-white/5" aria-expanded="false" aria-controls="programsPanel" aria-label="Show the three programs">
               <i data-lucide="chevron-down" class="nav-chevron w-4 h-4 transition"></i>
             </button>
           </div>
@@ -219,7 +219,35 @@
           </div>
         </li>
         <li><a href="#lab" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Interactive Lab</a></li>
-        <li><a href="#track-record" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Track Record</a></li>
+        <!-- Track Record + dropdown listing its four parts -->
+        <li class="nav-dropdown relative" id="trackDropdown">
+          <div class="flex items-center">
+            <a href="#track-record" class="nav-link pl-3 pr-1 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Track Record</a>
+            <button type="button" class="nav-dd-toggle grid place-items-center w-7 h-9 rounded-md text-white/70 hover:text-white hover:bg-white/5" aria-expanded="false" aria-controls="trackPanel" aria-label="Show Track Record sections">
+              <i data-lucide="chevron-down" class="nav-chevron w-4 h-4 transition"></i>
+            </button>
+          </div>
+          <div id="trackPanel" class="nav-dropdown-panel absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[380px]">
+            <div class="rounded-2xl bg-white text-ink shadow-2xl ring-1 ring-black/5 p-2 whitespace-normal">
+              <a href="#impact" class="flex items-start gap-3 p-3 rounded-xl hover:bg-paper transition">
+                <span class="grid place-items-center w-10 h-10 rounded-lg bg-ink text-tag shrink-0"><i data-lucide="trophy" class="w-5 h-5"></i></span>
+                <span><span class="block font-display font-bold">Impact in Numbers</span><span class="block text-sm text-slate-600">Competition winners, workshops &amp; mentors</span></span>
+              </a>
+              <a href="#awards" class="flex items-start gap-3 p-3 rounded-xl hover:bg-paper transition">
+                <span class="grid place-items-center w-10 h-10 rounded-lg bg-tag text-ink shrink-0"><i data-lucide="award" class="w-5 h-5"></i></span>
+                <span><span class="block font-display font-bold">Awards &amp; Recognition</span><span class="block text-sm text-slate-600">GEADI, ILAEA, NASA Artemis &amp; IBM</span></span>
+              </a>
+              <a href="#testimonials" class="flex items-start gap-3 p-3 rounded-xl hover:bg-paper transition">
+                <span class="grid place-items-center w-10 h-10 rounded-lg bg-sky-300 text-ink shrink-0"><i data-lucide="quote" class="w-5 h-5"></i></span>
+                <span><span class="block font-display font-bold">Testimonials</span><span class="block text-sm text-slate-600">Sherlock Holmes, Mark Rober &amp; more</span></span>
+              </a>
+              <a href="#highlights" class="flex items-start gap-3 p-3 rounded-xl hover:bg-paper transition">
+                <span class="grid place-items-center w-10 h-10 rounded-lg bg-safe text-white shrink-0"><i data-lucide="newspaper" class="w-5 h-5"></i></span>
+                <span><span class="block font-display font-bold">Featured Highlights</span><span class="block text-sm text-slate-600">Mock trial &amp; community workshop stories</span></span>
+              </a>
+            </div>
+          </div>
+        </li>
         <li><a href="#pricing" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Pricing</a></li>
         <li><a href="#enroll" class="nav-link px-3 py-2 rounded-md text-white/80 hover:text-white hover:bg-white/5 transition">Enroll</a></li>
       </ul>
@@ -248,7 +276,16 @@
           </ul>
         </li>
         <li><a href="#lab" class="block px-3 py-3 rounded-md hover:bg-white/5">Interactive Lab</a></li>
-        <li><a href="#track-record" class="block px-3 py-3 rounded-md hover:bg-white/5">Track Record</a></li>
+        <li>
+          <a href="#track-record" class="block px-3 py-3 rounded-md hover:bg-white/5">Track Record</a>
+          <!-- The four Track Record parts, indented -->
+          <ul class="ml-4 pl-3 border-l border-white/15 flex flex-col gap-1 text-base">
+            <li><a href="#impact" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-white/85 hover:bg-white/5"><i data-lucide="trophy" class="w-5 h-5 text-tag shrink-0"></i> Impact in Numbers</a></li>
+            <li><a href="#awards" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-white/85 hover:bg-white/5"><i data-lucide="award" class="w-5 h-5 text-tag shrink-0"></i> Awards &amp; Recognition</a></li>
+            <li><a href="#testimonials" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-white/85 hover:bg-white/5"><i data-lucide="quote" class="w-5 h-5 text-sky-300 shrink-0"></i> Testimonials</a></li>
+            <li><a href="#highlights" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-white/85 hover:bg-white/5"><i data-lucide="newspaper" class="w-5 h-5 text-emerald-300 shrink-0"></i> Featured Highlights</a></li>
+          </ul>
+        </li>
         <li><a href="#pricing" class="block px-3 py-3 rounded-md hover:bg-white/5">Pricing</a></li>
         <li><a href="#enroll" class="block px-3 py-3 rounded-md hover:bg-white/5">Enroll</a></li>
         <li class="pt-2"><button type="button" data-open-modal class="w-full inline-flex justify-center items-center gap-2 bg-tag text-ink font-semibold px-5 py-3 rounded-lg"><i data-lucide="calendar-check" class="w-5 h-5"></i> Book a Trial Session</button></li>
@@ -1047,7 +1084,7 @@
           <p class="inline-flex items-center gap-2 text-slate-700"><span class="evidence-tag tag-dashed">Sample data</span> Figures below are placeholders.</p>
         </div>
 
-        <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div id="impact" class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
           <!-- REPLACE WITH YOUR REAL ACHIEVEMENTS HERE -->
           <article class="bg-white rounded-2xl p-6 border-t-4 border-tag shadow-sm flex flex-col">
@@ -1087,7 +1124,7 @@
              To add another award, copy a whole <article> block below and
              change the short code, full award name and description.
              ================================================================= -->
-        <div class="mt-20">
+        <div id="awards" class="mt-20">
           <span class="evidence-tag">Awards &amp; Recognition</span>
           <h3 class="mt-4 font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl tracking-tight">Recognised for how we teach</h3>
           <div class="mt-8 grid md:grid-cols-2 gap-6">
@@ -1144,7 +1181,7 @@
              To add another one, copy a whole <figure> block below, then
              change the photo (put it in /images), quote, name and two credential lines.
              ================================================================= -->
-        <div class="mt-20">
+        <div id="testimonials" class="mt-20">
           <span class="evidence-tag">Testimonials</span>
           <h3 class="mt-4 font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl tracking-tight">What experts say</h3>
           <div class="mt-8 grid md:grid-cols-2 gap-6">
@@ -1225,7 +1262,7 @@
         </div>
 
         <!-- FEATURED HIGHLIGHTS — two larger story cards -->
-        <div class="mt-8 grid lg:grid-cols-2 gap-6">
+        <div id="highlights" class="mt-8 grid lg:grid-cols-2 gap-6">
           <!-- REPLACE WITH YOUR REAL ACHIEVEMENTS HERE -->
           <article class="group grid sm:grid-cols-5 bg-ink text-white rounded-2xl overflow-hidden">
             <div class="img-frame sm:col-span-2 aspect-[16/10] sm:aspect-auto"><img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=700&q=70" alt="Students collaborating on a project" class="w-full h-full object-cover" loading="lazy" onerror="this.remove()" /></div>
@@ -1654,25 +1691,33 @@
       menuBtn.innerHTML = '<i data-lucide="menu" class="w-6 h-6"></i>'; icons();
     }));
 
-    // Programs dropdown (desktop): chevron toggles it for touch/keyboard users;
-    // picking an item, clicking outside or pressing Esc closes it.
-    const dd = $('#programsDropdown'), ddToggle = $('#programsToggle');
-    function setDropdown(open) {
-      dd.classList.toggle('open', open);
-      ddToggle.setAttribute('aria-expanded', open);
-    }
-    ddToggle.addEventListener('click', e => { e.stopPropagation(); dd.classList.remove('closed'); setDropdown(!dd.classList.contains('open')); });
-    $$('#programsPanel a').forEach(a => a.addEventListener('click', () => {
-      document.activeElement.blur();        // blur first: its focusout clears .closed
-      setDropdown(false);
-      dd.classList.add('closed');           // hide even while the mouse is still over it
-    }));
-    dd.addEventListener('mouseleave', () => dd.classList.remove('closed'));
-    document.addEventListener('click', e => { if (!dd.contains(e.target)) setDropdown(false); });
-    dd.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { setDropdown(false); dd.classList.add('closed'); ddToggle.focus(); }
+    // Desktop nav dropdowns (Programs, Track Record): open on hover or keyboard
+    // focus; the chevron toggles them for touch users. Picking an item,
+    // clicking outside or pressing Esc closes them.
+    const dropdowns = $$('.nav-dropdown');
+    dropdowns.forEach(dd => {
+      const toggle = dd.querySelector('.nav-dd-toggle');
+      const setOpen = open => { dd.classList.toggle('open', open); toggle.setAttribute('aria-expanded', open); };
+      dd._setOpen = setOpen;
+      toggle.addEventListener('click', e => {
+        e.stopPropagation();
+        const willOpen = !dd.classList.contains('open');
+        dropdowns.forEach(o => o !== dd && o._setOpen(false));   // only one open at a time
+        dd.classList.remove('closed');
+        setOpen(willOpen);
+      });
+      dd.querySelectorAll('.nav-dropdown-panel a').forEach(a => a.addEventListener('click', () => {
+        document.activeElement.blur();      // blur first: its focusout clears .closed
+        setOpen(false);
+        dd.classList.add('closed');         // hide even while the mouse is still over it
+      }));
+      dd.addEventListener('mouseleave', () => dd.classList.remove('closed'));
+      dd.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { setOpen(false); dd.classList.add('closed'); toggle.focus(); }
+      });
+      dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) { dd.classList.remove('closed'); setOpen(false); } });
     });
-    dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) { dd.classList.remove('closed'); setDropdown(false); } });
+    document.addEventListener('click', e => dropdowns.forEach(dd => { if (!dd.contains(e.target)) dd._setOpen(false); }));
 
     // Highlight the current section in the nav
     const navLinks = $$('.nav-link');
